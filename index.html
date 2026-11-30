@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluating Decision Rules Across Many Weak Experiments</title>
+<style>
+:root{--bg:#f7f8fa;--panel:#fff;--ink:#1c2430;--mute:#5b6676;--line:#d9dee6;--accent:#1f5fae;--warn:#b4421f;--code:#eef2f8}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--panel:#1a2029;--ink:#e6eaf0;--mute:#9aa6b6;--line:#2c3542;--accent:#6aa5ee;--warn:#ee8a63;--code:#212a36}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif;display:flex;flex-direction:column}
+header{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap;font-family:system-ui,sans-serif}
+header button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 12px;border-radius:6px;font:inherit;font-size:14px;cursor:pointer}
+header button[aria-current=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{flex:1;overflow:auto;padding:28px 6vw}
+.slide{display:none;max-width:980px;margin:0 auto}
+.slide.on{display:block}
+.tag{font:600 13px system-ui,sans-serif;color:var(--accent);margin:0 0 6px}
+h1{font-size:2.3rem;line-height:1.15;margin:.2em 0}
+h2{font-size:1.7rem;margin:.1em 0 .6em;line-height:1.2}
+h3{font-size:1.05rem;margin:1.1em 0 .3em;color:var(--accent);font-family:system-ui,sans-serif}
+ul{padding-left:1.2em;margin:.3em 0}li{margin:.3em 0}
+.eq{background:var(--code);border-left:4px solid var(--accent);padding:8px 14px;margin:10px 0;font:15px/1.6 "Cambria Math",Cambria,Georgia,serif;overflow-x:auto;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 16px 12px}
+table{border-collapse:collapse;width:100%;font:15px system-ui,sans-serif;margin:8px 0}
+td,th{border:1px solid var(--line);padding:5px 10px;text-align:left}th{background:var(--code)}
+.note{color:var(--mute);font-size:.9rem}
+.warn{color:var(--warn)}
+footer{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line);background:var(--panel);font-family:system-ui,sans-serif;font-size:14px}
+footer button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:6px 14px;border-radius:6px;cursor:pointer;font:inherit}
+.bar{flex:1;height:5px;background:var(--line);border-radius:3px}.bar i{display:block;height:100%;background:var(--accent);border-radius:3px;width:0}
+.fig{display:block;margin:10px 0 14px;max-width:100%;height:auto}.fig text{fill:var(--ink);font:13px system-ui,sans-serif}.fig .b{fill:var(--panel);stroke:var(--line);stroke-width:1.5}.fig .hl{fill:var(--code);stroke:var(--accent);stroke-width:2.5}.fig .ar{fill:none;stroke:var(--mute);stroke-width:1.5}
+</style>
+</head>
+<body>
+<header id="nav" aria-label="Parts"></header>
+<main>
+
+<!-- TITLE -->
+<section class="slide" data-part="0" data-tag="Title">
+<p class="tag">Paper presentation · Data Mining</p>
+<h1>Evaluating Decision Rules Across Many Weak Experiments</h1>
+<p>Winston Chou, Colin Gray, Nathan Kallus, Aurélien Bibaut, Simon Ejdemyr (Netflix; Kallus also Cornell)</p>
+<p class="note">KDD ’25, August 3–7, 2025, Toronto, ON, Canada</p>
+<h3>Outline</h3>
+<ul>
+<li>Part 1 · Decision rules and cumulative returns (Sec. 1–2)</li>
+<li>Part 2 · The winner’s curse and cross-validation (Sec. 3)</li>
+<li>Part 3 · Choosing a proxy metric (Sec. 4, Appendix 7.1–7.2)</li>
+<li>Part 4 · The Netflix case study and its limits (Sec. 5–6)</li>
+</ul>
+</section>
+
+<!-- PART 1 -->
+<section class="slide" data-part="1" data-tag="Part 1 · Sec. 1">
+<p class="tag">Part 1 · Sec. 1 Introduction</p>
+<h2>Decision rules map experiment results to a launch choice</h2>
+<svg class="fig" viewBox="0 0 700 58" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="213" height="50" rx="6"/><text x="107" y="25" text-anchor="middle">Experiment</text><text x="107" y="41" text-anchor="middle">results</text><path d="M216 29.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="243" y="4" width="213" height="50" rx="6"/><text x="350" y="25" text-anchor="middle">Decision rule</text><text x="350" y="41" text-anchor="middle">D</text><path d="M460 29.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="487" y="4" width="213" height="50" rx="6"/><text x="593" y="25" text-anchor="middle">Arm launched to</text><text x="593" y="41" text-anchor="middle">general user population</text></svg>
+<ul>
+<li>With thousands of A/B tests, firms rely on <b>decision rules</b>: standard operating procedures mapping an experiment’s outcomes to a “winning” arm to launch.</li>
+<li>Y = north star reward (e.g., long-term retention or revenue). Simplest rule: <i>launch the arm with the largest effect on Y.</i></li>
+</ul>
+<h3>Common refinements</h3>
+<ul>
+<li><b>Statistical significance thresholds:</b> only launch if the effect on Y is distinguishable from zero.</li>
+<li><b>Proxy metrics:</b> decide on a metric S positively correlated with Y but with higher signal-to-noise and/or easier to measure; includes surrogate indices f(S).</li>
+<li><b>Guardrail metrics:</b> only launch if there is no decline in a metric negatively correlated with Y or important to minimize (e.g., app crashes).</li>
+</ul>
+<p><b>Question:</b> how should organizations evaluate and choose between such rules?</p>
+</section>
+
+<section class="slide" data-part="1" data-tag="Part 1 · Sec. 1">
+<p class="tag">Part 1 · Sec. 1 Introduction</p>
+<h2>Proposal: evaluate rules by cumulative returns</h2>
+<ul>
+<li>Cumulative returns are not measurable in one experiment but can be estimated across many historical experiments.</li>
+<li>Guiding question: “What would the cumulative impact on Y have been if all experiments were decided using this rule?”</li>
+<li><b>Difficulty:</b> backward-looking estimates suffer a <span class="warn">winner’s curse</span> — arms are sometimes chosen due to noise, so true effects of winners are smaller than raw lifts suggest. Rules exploiting spurious correlations look good historically but generalize poorly.</li>
+<li>The bias persists with infinitely many experiments if each has finite sample size, and is worse at low signal-to-noise.</li>
+<li><b>Remedy:</b> a cross-validation estimator using experiment splitting separates data used to choose the arm from data used to evaluate it. Cost: a small negative bias, easily mitigated.</li>
+</ul>
+<h3>Related work, as positioned in the paper</h3>
+<ul>
+<li>Optimizing returns to experimentation: conventions like p &lt; 0.05 may not maximize north star metrics; this paper evaluates candidate rules empirically on a fixed set of past experiments.</li>
+<li>Proxy metrics: (i) sign agreement / statistical sensitivity with the north star; (ii) structural estimands (covariance of <i>true</i> effects; surrogate index). Here, proxies are a special case of decision rule.</li>
+</ul>
+</section>
+
+<section class="slide" data-part="1" data-tag="Part 1 · Sec. 2">
+<p class="tag">Part 1 · Sec. 2 Framework and Notation</p>
+<h2>Setup and target quantity</h2>
+<svg class="fig" viewBox="0 0 700 64" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="116" height="56" rx="6"/><text x="58" y="28" text-anchor="middle">N experiments</text><text x="58" y="44" text-anchor="middle">i = 1,…,N</text><path d="M119 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="146" y="4" width="116" height="56" rx="6"/><text x="204" y="36" text-anchor="middle">K<tspan dy="4" font-size="9">i</tspan><tspan dy="-4"> arms k</tspan></text><path d="M265 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="292" y="4" width="116" height="56" rx="6"/><text x="350" y="28" text-anchor="middle">M<tspan dy="4" font-size="9">i</tspan><tspan dy="-4"> units m</tspan></text><text x="350" y="44" text-anchor="middle">J outcomes each</text><path d="M411 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="438" y="4" width="116" height="56" rx="6"/><text x="496" y="28" text-anchor="middle">Rule D picks</text><text x="496" y="44" text-anchor="middle">an arm</text><path d="M557 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="584" y="4" width="116" height="56" rx="6"/><text x="642" y="28" text-anchor="middle">Reward R<tspan dy="4" font-size="9">iD</tspan></text><text x="642" y="44" text-anchor="middle">averaged: Γ(D)</text></svg>
+<div class="cols">
+<div class="box">
+<h3>Data</h3>
+<ul>
+<li>N past experiments i; experiment i has K<sub>i</sub> arms k, each with M<sub>i</sub> units m.</li>
+<li>Outcomes O<sup>i</sup><sub>km</sub> ∈ ℝ<sup>J</sup>, independent across i,k,m; identically distributed within (i,k).</li>
+<li>Asymptotics: number of <b>experiments</b> N → ∞, not users per experiment (user base is finite).</li>
+</ul></div>
+<div class="box">
+<h3>Rule and reward</h3>
+<ul>
+<li>Decision rule D(O<sup>i</sup>) ∈ {1,…,K}; implicitly depends on M<sub>i</sub> (can compute standard errors, significance).</li>
+<li>Known reward function ψ: ℝ<sup>J</sup> → ℝ.</li>
+</ul></div>
+</div>
+<div class="eq">R<sub>ik</sub> = E[ψ(O<sup>i</sup><sub>k1</sub>)]        Γ(D) = (1/N) Σ<sub>i=1..N</sub> R<sub>i,D(O<sup>i</sup>)</sub>        D* = argmax<sub>D∈𝒟</sub> Γ(D)</div>
+<p class="note">Weighted averages are used in practice; weights are omitted for exposition.</p>
+<h3>Example rules (finite set 𝒟)</h3>
+<ul>
+<li><b>D₁:</b> launch arm with the largest sample mean of one selected outcome Õ.</li>
+<li><b>D₂:</b> maximize the sample mean of φ(O), where φ: ℝ<sup>J</sup> → ℝ blends metrics (proxy metrics, shrinkage estimators).</li>
+<li><b>D₃:</b> as D₂, but only among arms where φ is significantly greater than reference arm k=1 (set 𝒮(O<sup>i</sup>)); if 𝒮 is empty, launch arm 1.</li>
+</ul>
+</section>
+
+<!-- PART 2 -->
+<section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (naive estimator)">
+<p class="tag">Part 2 · Sec. 3 Proposed Methodology — 1/6</p>
+<h2>Baseline: the naive plug-in estimator</h2>
+<svg class="fig" viewBox="0 0 700 66" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="213" height="58" rx="6"/><text x="107" y="29" text-anchor="middle">Experiment i data</text><text x="107" y="45" text-anchor="middle">O<tspan dy="-5" font-size="9">i</tspan></text><path d="M216 33.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="243" y="4" width="213" height="58" rx="6"/><text x="350" y="29" text-anchor="middle">Rule picks arm</text><text x="350" y="45" text-anchor="middle">D(O<tspan dy="-5" font-size="9">i</tspan><tspan dy="5">)</tspan></text><path d="M460 33.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="487" y="4" width="213" height="58" rx="6"/><text x="593" y="29" text-anchor="middle">Reward estimated</text><text x="593" y="45" text-anchor="middle">on the same data</text></svg>
+<div class="eq">R̂<sup>naive</sup><sub>i</sub>(D) = (1/M<sub>i</sub>) Σ<sub>m=1..M<sub>i</sub></sub> Σ<sub>k=1..K<sub>i</sub></sub> 1(D(O<sup>i</sup>) = k) ψ(O<sup>i</sup><sub>km</sub>)          (2)</div>
+<ul>
+<li>The target is R<sub>i,D(O<sup>i</sup>)</sub>, the mean reward of the arm the rule selects.</li>
+<li>The indicator 1(D(O<sup>i</sup>) = k) keeps only the units of the selected arm; ψ is the known reward function, averaged over the M<sub>i</sub> units.</li>
+<li>The same observations O<sup>i</sup> both determine D(O<sup>i</sup>) and enter the reward average. The paper calls this the baseline “naive” estimator, which suffers from the well-known winner’s curse bias.</li>
+</ul>
+</section>
+
+<section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (winner’s curse)">
+<p class="tag">Part 2 · Sec. 3 Proposed Methodology — 2/6</p>
+<h2>The winner’s curse: vanishing in M, not in N</h2>
+<svg class="fig" viewBox="0 0 700 70" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="335" height="62" rx="6"/><text x="168" y="31" text-anchor="middle">M (units per experiment) grows</text><text x="168" y="47" text-anchor="middle">winner’s curse vanishes</text><path d="M338 35.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="365" y="4" width="335" height="62" rx="6"/><text x="532" y="23" text-anchor="middle">N (experiments) grows</text><text x="532" y="39" text-anchor="middle">bias stays: more precise</text><text x="532" y="55" text-anchor="middle">estimate of the wrong estimand</text></svg>
+<div class="eq">E[R̂<sup>naive</sup><sub>i</sub>] − R<sub>i,D(O<sup>i</sup>)</sub> = Σ<sub>k=1..K<sub>i</sub></sub> Pr(D(O<sup>i</sup>) = k) · ( E[ψ(O<sup>i</sup><sub>k1</sub>) | D(O<sup>i</sup>) = k] − R<sub>ik</sub> )          (3)</div>
+<ul>
+<li><b>Source of bias:</b> the conditional expectation of an arm’s reward <i>given that it is selected</i> is not the same as its unconditional expectation R<sub>ik</sub>. Eq. 3 weights each arm’s gap by the probability it is selected.</li>
+<li>Arms are sometimes chosen due to noise, so the underlying effects of winning arms are likely smaller than raw lifts suggest (Sec. 1).</li>
+<li><b>M versus N:</b> the bias vanishes in M, the number of units per experiment, rather than in N, the number of experiments. Accumulating more experiments only yields more precise estimates of the wrong estimand.</li>
+<li>The bias is worse at low signal-to-noise (Sec. 1); Fig. 4 (Sec. 4.3) shows that increasing N alone only exaggerates the naive bias.</li>
+</ul>
+</section>
+
+<section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (CV algorithm)">
+<p class="tag">Part 2 · Sec. 3 Proposed Methodology — 3/6</p>
+<h2>Cross-validation by experiment splitting</h2>
+<svg class="fig" viewBox="0 0 700 130" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="20" y="6" width="128" height="40" rx="5"/><text x="84" y="31" text-anchor="middle">fold 1</text><rect class="b" x="156" y="6" width="128" height="40" rx="5"/><text x="220" y="31" text-anchor="middle">…</text><rect class="b hl" x="292" y="6" width="128" height="40" rx="5"/><text x="356" y="31" text-anchor="middle">fold p</text><rect class="b" x="428" y="6" width="128" height="40" rx="5"/><text x="492" y="31" text-anchor="middle">…</text><rect class="b" x="564" y="6" width="128" height="40" rx="5"/><text x="628" y="31" text-anchor="middle">fold P<tspan dy="4" font-size="9">i</tspan></text><text x="350" y="68" text-anchor="middle">Units of experiment i are randomly split into P<tspan dy="4" font-size="9">i</tspan><tspan dy="-4"> folds</tspan></text><text x="350" y="92" text-anchor="middle">Remaining folds O<tspan dy="-5" font-size="9">i</tspan><tspan dy="5" font-size="9">−p</tspan>: apply D to select the winning arm</text><text x="350" y="116" text-anchor="middle">Fold p: estimate the reward of that arm</text></svg>
+<div class="cols">
+<div class="box"><h3>Algorithm</h3>
+<ul>
+<li>Randomly split the units in experiment i into P<sub>i</sub> folds.</li>
+<li>For i = 1,…,N and p = 1,…,P<sub>i</sub>: apply D(O<sup>i</sup><sub>−p</sub>) to select a winning arm, then estimate that arm’s reward on the p-th fold.</li>
+<li>Average over all folds and experiments (weighted).</li>
+</ul></div>
+<div class="box"><h3>Why it helps</h3>
+<ul><li>The data used to choose the winning arm is separate from the data used to estimate that arm’s reward, eliminating the winner’s curse.</li></ul></div>
+</div>
+<div class="eq">R̂<sup>CV</sup><sub>ip</sub> = (1/M<sub>ip</sub>) Σ<sub>m=1..M<sub>ip</sub></sub> Σ<sub>k</sub> 1(D(O<sup>i</sup><sub>−p</sub>) = k) ψ(O<sup>i</sup><sub>km</sub>)        Γ̂<sup>CV</sup> = (1/Σ<sub>i</sub>P<sub>i</sub>) Σ<sub>i=1..N</sub> Σ<sub>p=1..P<sub>i</sub></sub> R̂<sup>CV</sup><sub>ip</sub></div>
+<p class="note">M<sub>ip</sub> is the number of units in fold p of experiment i.</p>
+</section>
+
+<section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (remaining bias)">
+<p class="tag">Part 2 · Sec. 3 Proposed Methodology — 4/6</p>
+<h2>The remaining bias of the CV estimator</h2>
+<svg class="fig" viewBox="0 0 700 74" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="335" height="66" rx="6"/><text x="168" y="25" text-anchor="middle">Target</text><text x="168" y="41" text-anchor="middle">rule applied to the</text><text x="168" y="57" text-anchor="middle">full data: D(O<tspan dy="-5" font-size="9">i</tspan><tspan dy="5">)</tspan></text><path d="M338 37.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="365" y="4" width="335" height="66" rx="6"/><text x="532" y="25" text-anchor="middle">CV estimates</text><text x="532" y="41" text-anchor="middle">rule applied to</text><text x="532" y="57" text-anchor="middle">O<tspan dy="-5" font-size="9">i</tspan><tspan dy="5" font-size="9">−p</tspan> (first (P−1)/P)</text></svg>
+<div class="eq">E[R̂<sup>CV</sup><sub>ip</sub>] − R<sub>i,D(O<sup>i</sup>)</sub> = Σ<sub>k=1..K</sub> ( (1/P) Σ<sub>p=1..P</sub> Pr(D(O<sup>i</sup><sub>−p</sub>) = k) − Pr(D(O<sup>i</sup>) = k) ) R<sub>ik</sub>          (4)</div>
+<ul>
+<li><b>Cause:</b> the decision rule is no longer applied to the full sample, which changes the probability with which each arm is chosen (Eq. 4).</li>
+<li><b>Remedy 1 — more folds P.</b> With equal fold sizes M<sub>ip</sub> = M<sub>i</sub>/P, CV is unbiased for the expected reward of the rule applied to the first (P−1)/P fraction of the data. The two estimands become very close as P approaches M<sub>i</sub>. Even leave-one-out tests a rule using M<sub>i</sub>−1 observations, still technically different; this can matter when experiments are barely powered to detect effects between arms. The paper recommends assessing sensitivity of the CV estimator to P.</li>
+<li><b>Remedy 2 — random M<sub>i</sub>.</b> When the amount of data per experiment is itself random (Poisson), CV has zero bias on average up to a scaling (next slides).</li>
+</ul>
+</section>
+
+<section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (Theorem 3.1)">
+<p class="tag">Part 2 · Sec. 3 Proposed Methodology — 5/6</p>
+<h2>Theorem 3.1 and the Stein–Chen proof idea</h2>
+<svg class="fig" viewBox="0 0 700 70" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="152" height="62" rx="6"/><text x="76" y="31" text-anchor="middle">Conditional on M<tspan dy="4" font-size="9">i</tspan></text><text x="76" y="47" text-anchor="middle">P<tspan dy="4" font-size="9">i</tspan><tspan dy="-4">·R</tspan><tspan dy="4" font-size="9">i</tspan><tspan dy="-4">(M</tspan><tspan dy="4" font-size="9">i</tspan><tspan dy="-4">−ℓ)</tspan></text><path d="M156 35.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="182" y="4" width="152" height="62" rx="6"/><text x="259" y="31" text-anchor="middle">Total expectation</text><text x="259" y="47" text-anchor="middle">E[R<tspan dy="4" font-size="9">i</tspan><tspan dy="-4">(M</tspan><tspan dy="4" font-size="9">i</tspan><tspan dy="-4">)]</tspan></text><path d="M338 35.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="365" y="4" width="152" height="62" rx="6"/><text x="441" y="31" text-anchor="middle">Stein–Chen identity</text><text x="441" y="47" text-anchor="middle">applied ℓ times</text><path d="M520 35.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="548" y="4" width="152" height="62" rx="6"/><text x="624" y="31" text-anchor="middle">P<tspan dy="4" font-size="9">i</tspan><tspan dy="-4"> = ℓ!</tspan><tspan dy="-5" font-size="9">−1</tspan><tspan dy="5">Π(M</tspan><tspan dy="4" font-size="9">i</tspan><tspan dy="-4">−j)</tspan></text><text x="624" y="47" text-anchor="middle">gives the result</text></svg>
+<p>Setting: M<sub>i</sub> ~ Poisson(M₀) (consistent with enrolling a fixed percentage of incoming units over a fixed time period); leave-ℓ-out CV with P<sub>i</sub> = ℓ!<sup>−1</sup> Π<sub>j=0..ℓ−1</sub>(M<sub>i</sub>−j) folds, each a subset of ℓ units.</p>
+<div class="eq"><b>Theorem 3.1.</b> E[ M₀<sup>−ℓ</sup> ℓ! Σ<sub>p=1..P<sub>i</sub></sub> R̂<sup>CV</sup><sub>ip</sub> ] = E[ R<sub>i,D(O<sup>i</sup>)</sub> ]</div>
+<h3>Proof steps</h3>
+<ul>
+<li>Define R<sub>i</sub>(t) = E[R<sub>i,D(O<sup>i</sup>)</sub> | M<sub>i</sub> = t]. Then E[R̂<sup>CV</sup><sub>ip</sub> | M<sub>i</sub>] = R<sub>i</sub>(M<sub>i</sub>−ℓ), so E[Σ<sub>p</sub> R̂<sup>CV</sup><sub>ip</sub> | M<sub>i</sub>] = P<sub>i</sub> R<sub>i</sub>(M<sub>i</sub>−ℓ).</li>
+<li>By total expectation, E[R<sub>i,D(O<sup>i</sup>)</sub>] = E[R<sub>i</sub>(M<sub>i</sub>)].</li>
+<li>Stein–Chen: for X ~ Poisson(λ), λE[f(X)] = E[X f(X−1)] for any f: ℤ → ℝ. Applying it ℓ times: λ<sup>ℓ</sup>E[f(X)] = E[X(X−1)⋯(X−ℓ+1) f(X−ℓ)].</li>
+<li>Since P<sub>i</sub> = ℓ!<sup>−1</sup> Π<sub>j=0..ℓ−1</sub>(M<sub>i</sub>−j), the conclusion follows.</li>
+</ul>
+<p><b>Implication:</b> if M<sub>i</sub> is Poisson, CV can select the best rule in terms of R from a finite set as N → ∞, without requiring M<sub>i</sub> → ∞.</p>
+</section>
+
+<section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (Theorem 3.2)">
+<p class="tag">Part 2 · Sec. 3 Proposed Methodology — 6/6</p>
+<h2>Theorem 3.2 and the Chernoff / union bound proof idea</h2>
+<svg class="fig" viewBox="0 0 700 70" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="116" height="62" rx="6"/><text x="58" y="31" text-anchor="middle">Unbiased X̄<tspan dy="4" font-size="9">i</tspan><tspan dy="-4">(D)</tspan></text><text x="58" y="47" text-anchor="middle">(Theorem 3.1)</text><path d="M119 35 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="146" y="4" width="116" height="62" rx="6"/><text x="204" y="31" text-anchor="middle">Bound E[exp(·)]</text><text x="204" y="47" text-anchor="middle">≤ exp(t²C²/(N·M₀))</text><path d="M265 35 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="292" y="4" width="116" height="62" rx="6"/><text x="350" y="31" text-anchor="middle">Chernoff bound</text><text x="350" y="47" text-anchor="middle">for each D</text><path d="M411 35 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="438" y="4" width="116" height="62" rx="6"/><text x="496" y="31" text-anchor="middle">Union bound</text><text x="496" y="47" text-anchor="middle">over |𝒟| rules</text><path d="M557 35 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="584" y="4" width="116" height="62" rx="6"/><text x="642" y="31" text-anchor="middle">O<tspan dy="4" font-size="9">p</tspan><tspan dy="-4">(√(log|𝒟|/</tspan></text><text x="642" y="47" text-anchor="middle">(N·M₀)))</text></svg>
+<div class="eq"><b>Theorem 3.2.</b> Suppose M<sub>i</sub> ~ Poisson(M₀), ‖ψ(O<sup>i</sup><sub>km</sub>)‖<sub>∞</sub> &lt; ∞, |𝒟| &lt; ∞, and D̂ ∈ argmax<sub>D∈𝒟</sub> Γ̂<sup>CV</sup>(D) with ℓ = 1 (leave-one-out, P<sub>i</sub> = M<sub>i</sub>). Then
+max<sub>D∈𝒟</sub> Γ(D) − Γ(D̂) = O<sub>p</sub>( √( log|𝒟| / (N M₀) ) ).</div>
+<h3>Proof steps</h3>
+<ul>
+<li>Let X<sub>i</sub>(D) = M₀<sup>−1</sup> Σ<sub>m=1..M<sub>i</sub></sub> R̂<sup>CV</sup><sub>ip</sub>(D); then D̂ ∈ argmax<sub>D</sub> (1/N) Σ<sub>i</sub> X<sub>i</sub>(D).</li>
+<li>Hence max<sub>D</sub> Γ(D) − Γ(D̂) ≤ 2 sup<sub>D∈𝒟</sub> | (1/N) Σ<sub>i</sub> X̄<sub>i</sub>(D) |, where X̄<sub>i</sub>(D) = X<sub>i</sub>(D) − R<sub>i,D(O<sup>i</sup>)</sub>.</li>
+<li>Theorem 3.1 gives E[X̄<sub>i</sub>(D)] = 0. Let C = ‖ψ(O<sup>i</sup><sub>km</sub>)‖<sub>∞</sub>.</li>
+<li>Across experiments the expectation of exp((t/N) Σ X̄<sub>i</sub>) factorizes into an N-th power; using the Poisson form of E[exp(s X<sub>i</sub>(D))] it is bounded by exp(t²C²/(N M₀)) for |s|C ≤ M₀.</li>
+<li>“The rest follows by a Chernoff and union bound.”</li>
+</ul>
+</section>
+
+<!-- PART 3 -->
+<section class="slide" data-part="3" data-tag="Part 3 · Sec. 4.1">
+<p class="tag">Part 3 · Sec. 4.1 Setup</p>
+<h2>Example: choosing a proxy metric from past experiments</h2>
+<svg class="fig" viewBox="0 0 700 64" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="152" height="56" rx="6"/><text x="76" y="28" text-anchor="middle">True effects</text><text x="76" y="44" text-anchor="middle">(τ<tspan dy="-5" font-size="9">i</tspan><tspan dy="5" font-size="9">Y</tspan>, τ<tspan dy="-5" font-size="9">i</tspan><tspan dy="5" font-size="9">S</tspan>)</text><path d="M156 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="182" y="4" width="152" height="56" rx="6"/><text x="259" y="28" text-anchor="middle">+ sampling error</text><text x="259" y="44" text-anchor="middle">(2/M)Ω</text><path d="M338 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="365" y="4" width="152" height="56" rx="6"/><text x="441" y="28" text-anchor="middle">Estimated effects</text><text x="441" y="44" text-anchor="middle">(τ̂<tspan dy="-5" font-size="9">i</tspan><tspan dy="5" font-size="9">Y</tspan>, τ̂<tspan dy="-5" font-size="9">i</tspan><tspan dy="5" font-size="9">S</tspan>)</text><path d="M520 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="548" y="4" width="152" height="56" rx="6"/><text x="624" y="28" text-anchor="middle">Launch if</text><text x="624" y="44" text-anchor="middle">τ̂<tspan dy="-5" font-size="9">i</tspan><tspan dy="5" font-size="9">S</tspan> > 0</text></svg>
+<ul>
+<li>Proxies replace insensitive and/or long-term metrics (e.g., retention) with more sensitive and/or short-term ones (e.g., engagement). Interventions that raise the proxy may not raise the north star, even when the two are strongly correlated.</li>
+<li>Approach: estimate the expected reward of the rule for each proxy and choose the largest.</li>
+<li>Simplification: N experiments, K = 2 arms, M<sub>i</sub> = M units per arm. Effects estimated by difference in sample means, M large, so estimates are Gaussian given true effects:</li>
+</ul>
+<div class="eq">(τ̂<sup>i</sup><sub>Y</sub>, τ̂<sup>i</sup><sub>S</sub>) ~ N( (τ<sup>i</sup><sub>Y</sub>, τ<sup>i</sup><sub>S</sub>), (2/M) Ω )          (5)</div>
+<ul>
+<li>Ω (unit-level sampling error) is <b>not</b> assumed diagonal: Y and S correlate at unit level outside any experiment (e.g., engaged users are more retentive). So <i>true</i> effect association differs from <i>observed</i> association — this finite-sample noise amplifies the winner’s curse.</li>
+</ul>
+<div class="eq">N Γ(D<sub>S</sub>) = Σ<sub>i</sub> R<sub>i,D<sub>S</sub>(O<sup>i</sup>)</sub>   (6)        R<sub>i,D<sub>S</sub></sub> = τ<sup>i</sup><sub>Y</sub> if τ̂<sup>i</sup><sub>S</sub> &gt; 0, else 0   (7)</div>
+<p class="note">D<sub>S</sub> launches when the observed effect on S is positive. Requiring significance only scales the expectations in Eq. 9–11 by a scalar. Cumulative (not mean) reward is used because it is more intuitive to non-technical stakeholders.</p>
+</section>
+
+<section class="slide" data-part="3" data-tag="Part 3 · Sec. 4.2">
+<p class="tag">Part 3 · Sec. 4.2 Closed-Form Analysis</p>
+<h2>Naive estimator rewards correlated noise; CV does not</h2>
+<svg class="fig" viewBox="0 0 700 58" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="213" height="50" rx="6"/><text x="107" y="25" text-anchor="middle">Truth</text><text x="107" y="41" text-anchor="middle">Λ₁₂ only</text><path d="M216 29.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="243" y="4" width="213" height="50" rx="6"/><text x="350" y="25" text-anchor="middle">Naive</text><text x="350" y="41" text-anchor="middle">Λ₁₂ + 2Ω₁₂/M</text><path d="M460 29.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="487" y="4" width="213" height="50" rx="6"/><text x="593" y="25" text-anchor="middle">CV</text><text x="593" y="41" text-anchor="middle">Λ₁₂ only, with M<tspan dy="4" font-size="9">p</tspan><tspan dy="-4"> &lt; M</tspan></text></svg>
+<p>Assume true effects Gaussian and centered at zero: (τ<sub>R</sub>, τ<sub>S</sub>) ~ N(0, Λ)   (8)</p>
+<table>
+<tr><th>Quantity</th><th>Proportional to</th><th>Eq.</th></tr>
+<tr><td>True expected reward</td><td>Λ₁₂ / √(Λ₂₂ + 2Ω₂₂/M)</td><td>9</td></tr>
+<tr><td>Naive estimator</td><td>(Λ₁₂ + 2Ω₁₂/M) / √(Λ₂₂ + 2Ω₂₂/M)</td><td>10</td></tr>
+<tr><td>CV estimator</td><td>Λ₁₂ / √(Λ₂₂ + 2Ω₂₂/M<sub>p</sub>), M<sub>p</sub> = M(P−1)/P</td><td>11</td></tr>
+</table>
+<ul>
+<li>Naive depends on the noise covariance Ω₁₂, so it can prefer proxies whose correlation with the north star is driven by noise (paper’s example: clickbait — Ω₁₂ large, Λ₁₂ small).</li>
+<li>Bias risk is greater when true effects are small relative to unit-level variance; naive skews toward sensitive “upper funnel” metrics (e.g., page visits) over “lower funnel” ones (e.g., signups, checkouts).</li>
+<li>CV, like the truth, is insensitive to Ω₁₂. It is negatively biased (diluted) because M<sub>p</sub> &lt; M, mitigated by larger P.</li>
+<li><b>Figure 1:</b> true reward and CV have flat level sets in the noise-correlation direction; naive has sloped level sets and can rank the “Bad” proxy above the “Good” one.</li>
+</ul>
+</section>
+
+<section class="slide" data-part="3" data-tag="Part 3 · Appendix 7.1">
+<p class="tag">Part 3 · Appendix 7.1 Derivation of Closed-Form Analysis</p>
+<h2>How Eq. 9–11 are derived</h2>
+<svg class="fig" viewBox="0 0 700 58" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="152" height="50" rx="6"/><text x="76" y="17" text-anchor="middle">Eq. 12</text><text x="76" y="33" text-anchor="middle">E[A</text><text x="76" y="49" text-anchor="middle">B]</text><path d="M156 29.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="182" y="4" width="152" height="50" rx="6"/><text x="259" y="25" text-anchor="middle">Eq. 13</text><text x="259" y="41" text-anchor="middle">Mills ratio</text><path d="M338 29.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="365" y="4" width="152" height="50" rx="6"/><text x="441" y="25" text-anchor="middle">Iterated</text><text x="441" y="41" text-anchor="middle">expectations</text><path d="M520 29.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="548" y="4" width="152" height="50" rx="6"/><text x="624" y="25" text-anchor="middle">∝ σ<tspan dy="4" font-size="9">AB</tspan><tspan dy="-4">/σ</tspan><tspan dy="4" font-size="9">B</tspan></text><text x="624" y="41" text-anchor="middle">when μ<tspan dy="4" font-size="9">A</tspan><tspan dy="-4"> = 0</tspan></text></svg>
+<p>Two Gaussian properties:</p>
+<div class="eq">E[A|B] = μ<sub>A</sub> + (σ<sub>AB</sub>/σ<sub>B</sub>²)(B − μ<sub>B</sub>)   (12)
+E[A|A&gt;0] = μ<sub>A</sub> + σ<sub>A</sub> · φ(−μ<sub>A</sub>/σ<sub>A</sub>) / (1 − Φ(−μ<sub>A</sub>/σ<sub>A</sub>))   (13, Mills ratio)</div>
+<p>Law of iterated expectations:</p>
+<div class="eq">E[A|B&gt;0] = μ<sub>A</sub> + (σ<sub>AB</sub>/σ<sub>B</sub>) · φ(−μ<sub>B</sub>/σ<sub>B</sub>) / (1 − Φ(−μ<sub>B</sub>/σ<sub>B</sub>))
+→ proportional to σ<sub>AB</sub>/σ<sub>B</sub> when μ<sub>A</sub> = 0</div>
+<table>
+<tr><th>Equation</th><th>A</th><th>B</th></tr>
+<tr><td>9 (truth)</td><td>true effect τ<sup>i</sup><sub>Y</sub></td><td>estimated effect τ̂<sup>i</sup><sub>S</sub></td></tr>
+<tr><td>10 (naive)</td><td>estimated effect τ̂<sup>i</sup><sub>Y</sub></td><td>estimated effect τ̂<sup>i</sup><sub>S</sub></td></tr>
+<tr><td>11 (CV)</td><td>effect estimated on held-out fold</td><td>effect on S estimated on remaining folds</td></tr>
+</table>
+</section>
+
+<section class="slide" data-part="3" data-tag="Part 3 · Sec. 4.3 & Appendix 7.2">
+<p class="tag">Part 3 · Sec. 4.3 Simulation Study · Appendix 7.2 Simulation Details</p>
+<h2>Simulations: weak signal, many experiments</h2>
+<svg class="fig" viewBox="0 0 700 64" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="335" height="56" rx="6"/><text x="168" y="28" text-anchor="middle">M → ∞</text><text x="168" y="44" text-anchor="middle">both biases → 0</text><path d="M338 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="365" y="4" width="335" height="56" rx="6"/><text x="532" y="20" text-anchor="middle">N → ∞, M fixed</text><text x="532" y="36" text-anchor="middle">naive bias grows;</text><text x="532" y="52" text-anchor="middle">CV tracks truth</text></svg>
+<p>Regime: true effects small relative to measurement error. N → ∞ (cheap to run more experiments) is the more realistic asymptotic regime than M → ∞ (units are bounded).</p>
+<div class="cols">
+<div class="box">
+<h3>Findings</h3>
+<ul>
+<li><b>Noise-to-signal (Fig. 2):</b> naive relative bias is proportional to σ<sub>S</sub>/σ<sub>τS</sub> and unbounded as noise grows; CV relative bias stays between −100% and 100%.</li>
+<li><b>Units M (Fig. 3):</b> both biases → 0 as M → ∞, but naive favors the Bad proxy at small M; CV picks the Good proxy at all M (slightly biased toward zero).</li>
+<li><b>Experiments N (Fig. 4):</b> with M fixed, larger N only exaggerates naive bias (worse for the Bad proxy); CV closely tracks the truth with a slightly pessimistic bias.</li>
+</ul></div>
+<div class="box">
+<h3>Default parameters (App. 7.2)</h3>
+<table>
+<tr><td>N</td><td>100</td><td>M</td><td>1,000,000</td></tr>
+<tr><td>σ<sub>τY</sub></td><td>0.0001</td><td>σ<sub>τS</sub></td><td>0.01</td></tr>
+<tr><td>ρ<sub>τ</sub></td><td>0.8</td><td>ρ</td><td>0.4</td></tr>
+<tr><td>σ<sub>Y</sub></td><td>0.10</td><td>σ<sub>S</sub></td><td>10</td></tr>
+<tr><td>P</td><td>10</td><td>Sims</td><td>10,000</td></tr>
+</table></div>
+</div>
+</section>
+
+<!-- PART 4 -->
+<section class="slide" data-part="4" data-tag="Part 4 · Sec. 5.1">
+<p class="tag">Part 4 · Sec. 5.1 Setup</p>
+<h2>Netflix case study: setup</h2>
+<svg class="fig" viewBox="0 0 700 60" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="213" height="52" rx="6"/><text x="107" y="34" text-anchor="middle">123 past A/B tests</text><path d="M216 30.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b" x="243" y="4" width="213" height="52" rx="6"/><text x="350" y="26" text-anchor="middle">Rules 1, 2, 3</text><text x="350" y="42" text-anchor="middle">(Z₀ and/or Z₁)</text><path d="M460 30.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="487" y="4" width="213" height="52" rx="6"/><text x="593" y="26" text-anchor="middle">Naive (“No Folds”)</text><text x="593" y="42" text-anchor="middle">vs. CV estimates</text></svg>
+<ul>
+<li>Part of a larger project building proxy metrics via meta-analysis (ref. [4]): linear structural models of treatment effects from past experiments, used to construct an improved proxy as a linear combination of component metrics, including the previous status quo metric.</li>
+<li>This paper’s techniques were used to show the new metric’s favorability over the old decision metric. Result: adopted on Netflix’s experimentation platform, computed for 257 A/B tests as of writing.</li>
+<li><b>Data:</b> 123 past A/B tests, chosen to be representative of the target area — in-app interventions aimed at improving engagement (e.g., recommendation and personalization algorithms).</li>
+<li>Metrics: Y = north star; Z₀ = status quo proxy; Z₁ = new “challenger” proxy.</li>
+</ul>
+<h3>Candidate launch rules</h3>
+<table>
+<tr><td>Rule 1 (status quo)</td><td>Launch the arm with the highest statistically significant gain in Z₀</td></tr>
+<tr><td>Rule 2</td><td>Launch the arm with the highest statistically significant gain in Z₁</td></tr>
+<tr><td>Rule 3</td><td>Launch the arm with the highest gain in Z₁ given significance in either Z₀ or Z₁</td></tr>
+</table>
+<p class="note">Other combinations (different tiebreakers, requiring significance in both) were tried but omitted.</p>
+</section>
+
+<section class="slide" data-part="4" data-tag="Part 4 · Sec. 5.2">
+<p class="tag">Part 4 · Sec. 5.2 Results</p>
+<h2>Naive vs. CV estimates across 123 tests (Fig. 5)</h2>
+<svg class="fig" viewBox="0 0 700 60" role="img" xmlns="http://www.w3.org/2000/svg"><rect class="b" x="0" y="4" width="335" height="52" rx="6"/><text x="168" y="26" text-anchor="middle">Naive ranking</text><text x="168" y="42" text-anchor="middle">Rule 3 far above Rule 2</text><path d="M338 30.0 h22 m-6 -4 l6 4 l-6 4" class="ar"/><rect class="b hl" x="365" y="4" width="335" height="52" rx="6"/><text x="532" y="26" text-anchor="middle">CV ranking</text><text x="532" y="42" text-anchor="middle">Rules 2 and 3 comparable</text></svg>
+<ul>
+<li>Values scaled by baseline gains (“No Folds” estimate of Rule 1) to preserve confidentiality; 95% confidence intervals shown.</li>
+<li>Naive estimator systematically overestimates cumulative returns (winner’s curse). CV estimates stay stable as folds increase, indicating its negative bias is small here.</li>
+<li><b>Estimator choice changes the ranking:</b> naive places Rule 3 far above Rule 2; CV makes them comparable. Likely causes: Z₀ has a more severe correlated-errors problem than Z₁, and the either-or rule has a slightly higher Type I error rate.</li>
+<li>Both challenger rules meaningfully outperform the status quo. Rule 3 would have increased north star gains by more than 33%, with <b>p-values between 0.07 and 0.09</b> depending on the number of folds.</li>
+<li>Gains stemmed largely from a few high-impact tests where the new proxy disagreed sharply with the previous decision metric — individually underpowered for the north star, collectively substantial.</li>
+<li>Marginal significance, but large gains and modest implementation costs supported recommending Rule 3. The estimates and explainability led directly to adoption; it has become best practice for resolving metric disagreements.</li>
+</ul>
+</section>
+
+<section class="slide" data-part="4" data-tag="Part 4 · Sec. 6">
+<p class="tag">Part 4 · Sec. 6 Conclusion</p>
+<h2>Conclusions, assumptions, and limits</h2>
+<div class="cols">
+<div class="box">
+<h3>Takeaways</h3>
+<ul>
+<li>Cumulative returns are an intuitive evaluation metric that resonates with less technical stakeholders.</li>
+<li>Accurate estimation is hard when effects are small relative to measurement error.</li>
+<li>CV works theoretically and empirically in this regime; naive reuse of data gives winner’s curse bias, even when optimizing proxies rather than the north star.</li>
+</ul></div>
+<div class="box">
+<h3>Assumptions and limits</h3>
+<ul>
+<li><b>Independence across tests:</b> reward differences within an experiment cannot depend on other experiments’ launch decisions. Could fail with redundant interventions or if past launches change future tests. Judged reasonable at Netflix (many modest interventions, planned far in advance).</li>
+<li><b>Stationarity:</b> rules optimized on past returns remain useful; monitor by re-running periodically.</li>
+</ul></div>
+</div>
+<h3>Future directions named in the paper</h3>
+<ul>
+<li>Estimators allowing dependence across experiments (e.g., encode dependencies in CV).</li>
+<li>Evaluate other decision dimensions, such as stricter vs. more permissive significance thresholds, including costs.</li>
+<li>Learn good rules rather than choose from an ex ante set, trading off optimality against interpretability.</li>
+</ul>
+</section>
+
+</main>
+<footer>
+<button id="prev">Previous</button>
+<span id="count" aria-live="polite"></span>
+<div class="bar"><i id="fill"></i></div>
+<button id="next">Next</button>
+</footer>
+<script>
+(function(){
+var slides=[].slice.call(document.querySelectorAll('.slide')),i=0;
+var names=['Title','Part 1 · Sec. 1–2','Part 2 · Sec. 3','Part 3 · Sec. 4, App.','Part 4 · Sec. 5–6'];
+var nav=document.getElementById('nav');
+names.forEach(function(n,p){var b=document.createElement('button');b.textContent=n;b.onclick=function(){go(slides.findIndex(function(s){return +s.dataset.part===p}))};nav.appendChild(b)});
+function go(n){
+ i=Math.max(0,Math.min(slides.length-1,n));
+ slides.forEach(function(s,k){s.classList.toggle('on',k===i)});
+ var p=+slides[i].dataset.part;
+ [].forEach.call(nav.children,function(b,k){b.setAttribute('aria-current',k===p)});
+ document.getElementById('count').textContent=(i+1)+' / '+slides.length+' — '+slides[i].dataset.tag;
+ document.getElementById('fill').style.width=((i+1)/slides.length*100)+'%';
+ document.querySelector('main').scrollTop=0;
+ try{history.replaceState(null,'','#s'+(i+1))}catch(e){}
+}
+document.getElementById('prev').onclick=function(){go(i-1)};
+document.getElementById('next').onclick=function(){go(i+1)};
+document.addEventListener('keydown',function(e){
+ if(e.key==='ArrowRight'||e.key==='PageDown')go(i+1);
+ if(e.key==='ArrowLeft'||e.key==='PageUp')go(i-1);
+});
+var m=/^#s(\d+)$/.exec(location.hash);go(m?+m[1]-1:0);
+})();
+</script>
+</body>
+</html>
