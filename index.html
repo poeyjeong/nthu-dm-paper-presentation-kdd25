@@ -275,8 +275,8 @@
                 <text x="593" y="28" text-anchor="middle">Arm launched to</text>
                 <text x="593" y="45" text-anchor="middle">general user population</text>
             </svg>
-            <div class="eq"><b>Simplest rule (Eq. 1):</b> Launch the treatment arm with the largest effect on north star
-                reward <i>Y</i> (e.g., long-term user retention or revenue).</div>
+            <div class="eq"><b>Simplest rule (Eq. 1):</b> Launch the treatment arm with the <b>largest effect</b> on north star
+                reward <b><i>Y</i></b> (e.g., long-term user retention or revenue).</div>
             <h3>Common refinements in practice</h3>
             <table>
                 <tr>
@@ -434,180 +434,326 @@
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (naive estimator)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 1/6</p>
             <h2>Baseline: the naive plug-in estimator</h2>
-            <svg class="fig" viewBox="0 0 700 66" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="213" height="58" rx="6" /><text x="107" y="29"
-                    text-anchor="middle">Experiment i data</text><text x="107" y="45" text-anchor="middle">O<tspan
-                        dy="-5" font-size="9">i</tspan></text>
-                <path d="M216 33.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="243" y="4" width="213" height="58" rx="6" /><text x="350" y="29"
-                    text-anchor="middle">Rule picks arm</text><text x="350" y="45" text-anchor="middle">D(O<tspan
-                        dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5">)</tspan>
+
+            <!-- SVG: Illustrating data reuse of O^i for both arm selection and reward estimation -->
+            <svg class="fig" viewBox="0 0 700 112" role="img" xmlns="http://www.w3.org/2000/svg">
+                <!-- Left node: Experiment data -->
+                <rect class="b" x="10" y="31" width="175" height="50" rx="6" />
+                <text x="97" y="52" text-anchor="middle">Experiment i data</text>
+                <text x="97" y="68" text-anchor="middle">O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5"> (K</tspan>
+                    <tspan dy="4" font-size="9">i</tspan>
+                    <tspan dy="-4"> arms, M</tspan>
+                    <tspan dy="4" font-size="9">i</tspan>
+                    <tspan dy="-4"> units)</tspan>
                 </text>
-                <path d="M460 33.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b hl" x="487" y="4" width="213" height="58" rx="6" /><text x="593" y="29"
-                    text-anchor="middle">Reward estimated</text><text x="593" y="45" text-anchor="middle">on the same
-                    data</text>
+
+                <!-- Upper branch: Decision rule -->
+                <path d="M185 46 H225 V26 H258 m-6 -4 l6 4 l-6 4" class="ar" />
+                <rect class="b" x="262" y="4" width="195" height="44" rx="6" />
+                <text x="359" y="23" text-anchor="middle">1. Select winning arm</text>
+                <text x="359" y="39" text-anchor="middle">D(O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5">) = k</tspan>
+                </text>
+
+                <!-- Lower branch: Direct outcome reuse -->
+                <path d="M185 66 H225 V86 H258 m-6 -4 l6 4 l-6 4" class="ar" />
+                <rect class="b" x="262" y="64" width="195" height="44" rx="6" />
+                <text x="359" y="83" text-anchor="middle">2. Reuse outcomes</text>
+                <text x="359" y="99" text-anchor="middle">ψ(O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5" font-size="9">km</tspan>
+                    <tspan dy="-5">)</tspan>
+                </text>
+
+                <!-- Converging arrows to right node -->
+                <path d="M457 26 H485 V48 H505" class="ar" />
+                <path d="M457 86 H485 V64 H505" class="ar" />
+                <path d="M485 56 H508 m-6 -4 l6 4 l-6 4" class="ar" />
+
+                <!-- Right node: Naive plug-in output -->
+                <rect class="b hl" x="512" y="26" width="178" height="60" rx="6" />
+                <text x="601" y="48" text-anchor="middle">R̂<tspan dy="-5" font-size="9">naive</tspan>
+                    <tspan dy="5" font-size="9">i</tspan>
+                    <tspan dy="-5">(D)</tspan>
+                </text>
+                <text x="601" y="66" text-anchor="middle">Same O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5"> reused</tspan>
+                </text>
+                <text x="601" y="80" text-anchor="middle">→ Winner’s curse</text>
             </svg>
+
+            <!-- Equation (2) -->
             <div class="eq">R̂<sup>naive</sup><sub>i</sub>(D) = (1/M<sub>i</sub>) Σ<sub>m=1..M<sub>i</sub></sub>
                 Σ<sub>k=1..K<sub>i</sub></sub> 1(D(O<sup>i</sup>) = k) ψ(O<sup>i</sup><sub>km</sub>) (2)</div>
-            <ul>
-                <li>The target is R<sub>i,D(O<sup>i</sup>)</sub>, the mean reward of the arm the rule selects.</li>
-                <li>The indicator 1(D(O<sup>i</sup>) = k) keeps only the units of the selected arm; ψ is the known
-                    reward function, averaged over the M<sub>i</sub> units.</li>
-                <li>The same observations O<sup>i</sup> both determine D(O<sup>i</sup>) and enter the reward average.
-                    The paper calls this the baseline “naive” estimator, which suffers from the well-known winner’s
-                    curse bias.</li>
-            </ul>
+
+            <!-- Visual 3-card breakdown of Equation (2) components -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px">
+                <div class="box">
+                    <h3>Target Estimand</h3>
+                    <p style="margin:4px 0;font-size:.95rem"><b>R<sub>i,D(O<sup>i</sup>)</sub></b>: mean reward of the
+                        arm chosen by rule D.</p>
+                </div>
+                <div class="box">
+                    <h3>Selection Filter</h3>
+                    <p style="margin:4px 0;font-size:.95rem"><b>1(D(O<sup>i</sup>) = k)</b>: keeps only units belonging
+                        to the selected arm.</p>
+                </div>
+                <div class="box">
+                    <h3>Sample Average</h3>
+                    <p style="margin:4px 0;font-size:.95rem"><b>(1/M<sub>i</sub>) Σ ψ(O<sup>i</sup><sub>km</sub>)</b>:
+                        averages known reward ψ over M<sub>i</sub> units of O<sup>i</sup>.</p>
+                </div>
+            </div>
         </section>
 
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (winner’s curse)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 2/6</p>
             <h2>The winner’s curse: vanishing in M, not in N</h2>
-            <svg class="fig" viewBox="0 0 700 70" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="335" height="62" rx="6" /><text x="168" y="31" text-anchor="middle">M
-                    (units per experiment) grows</text><text x="168" y="47" text-anchor="middle">winner’s curse
-                    vanishes</text>
-                <path d="M338 35.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b hl" x="365" y="4" width="335" height="62" rx="6" /><text x="532" y="23"
-                    text-anchor="middle">N (experiments) grows</text><text x="532" y="39" text-anchor="middle">bias
-                    stays: more precise</text><text x="532" y="55" text-anchor="middle">estimate of the wrong
-                    estimand</text>
+
+            <!-- SVG: Conditional vs unconditional expectation gap -->
+            <svg class="fig" viewBox="0 0 700 72" role="img" xmlns="http://www.w3.org/2000/svg">
+                <rect class="b" x="0" y="4" width="215" height="64" rx="6" />
+                <text x="107" y="25" text-anchor="middle">Arm k chosen due to noise</text>
+                <text x="107" y="42" text-anchor="middle">(event D(O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5">) = k)</tspan>
+                </text>
+                <text x="107" y="58" text-anchor="middle">Raw lift &gt; true effect</text>
+
+                <path d="M218 36 h22 m-6 -4 l6 4 l-6 4" class="ar" />
+
+                <rect class="b hl" x="244" y="4" width="230" height="64" rx="6" />
+                <text x="359" y="25" text-anchor="middle">Conditional ≠ Unconditional</text>
+                <text x="359" y="43" text-anchor="middle">E[ψ(O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5" font-size="9">k1</tspan>
+                    <tspan dy="-5">) | D(O</tspan>
+                    <tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5">)=k] ≠ R</tspan>
+                    <tspan dy="4" font-size="9">ik</tspan>
+                </text>
+                <text x="359" y="59" text-anchor="middle">Weighted by Pr(D(O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5">) = k)</tspan>
+                </text>
+
+                <path d="M477 36 h22 m-6 -4 l6 4 l-6 4" class="ar" />
+
+                <rect class="b" x="503" y="4" width="197" height="64" rx="6" />
+                <text x="601" y="25" text-anchor="middle">Persistent Bias (Eq. 3)</text>
+                <text x="601" y="42" text-anchor="middle">Estimates the</text>
+                <text x="601" y="58" text-anchor="middle">wrong estimand</text>
             </svg>
+
+            <!-- Equation (3) -->
             <div class="eq">E[R̂<sup>naive</sup><sub>i</sub>] − R<sub>i,D(O<sup>i</sup>)</sub> =
                 Σ<sub>k=1..K<sub>i</sub></sub> Pr(D(O<sup>i</sup>) = k) · ( E[ψ(O<sup>i</sup><sub>k1</sub>) |
                 D(O<sup>i</sup>) = k] − R<sub>ik</sub> ) (3)</div>
-            <ul>
-                <li><b>Source of bias:</b> the conditional expectation of an arm’s reward <i>given that it is
-                        selected</i> is not the same as its unconditional expectation R<sub>ik</sub>. Eq. 3 weights each
-                    arm’s gap by the probability it is selected.</li>
-                <li>Arms are sometimes chosen due to noise, so the underlying effects of winning arms are likely smaller
-                    than raw lifts suggest (Sec. 1).</li>
-                <li><b>M versus N:</b> the bias vanishes in M, the number of units per experiment, rather than in N, the
-                    number of experiments. Accumulating more experiments only yields more precise estimates of the wrong
-                    estimand.</li>
-                <li>The bias is worse at low signal-to-noise (Sec. 1); Fig. 4 (Sec. 4.3) shows that increasing N alone
-                    only exaggerates the naive bias.</li>
-            </ul>
+
+            <!-- Structured comparison table for M, N, and SNR -->
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:28%">Regime / Condition</th>
+                        <th style="width:36%">Effect on Naive Bias (Eq. 3)</th>
+                        <th style="width:36%">Paper Finding (Sec. 1, 3 &amp; 4.3)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>Units per experiment M grows</b><br><span class="note">(M → ∞)</span></td>
+                        <td><b>Vanishes</b> (bias → 0)</td>
+                        <td>Unrealistic regime because firms have a finite user base allocated across parallel
+                            experiments.</td>
+                    </tr>
+                    <tr>
+                        <td><b>Number of experiments N grows</b><br><span class="note">(N → ∞, M fixed)</span></td>
+                        <td><b>Does NOT vanish</b> (persists)</td>
+                        <td>Yields more precise estimates of the wrong estimand; exaggerates bias (Fig. 4).</td>
+                    </tr>
+                    <tr>
+                        <td><b>Low signal-to-noise ratio</b><br><span class="note">(small true effects vs. noise)</span>
+                        </td>
+                        <td><b>Exacerbated</b> (worse bias)</td>
+                        <td>Winning arms are more often selected due to noise; rules exploiting spurious correlations
+                            look good historically.</td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
 
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (CV algorithm)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 3/6</p>
             <h2>Cross-validation by experiment splitting</h2>
-            <svg class="fig" viewBox="0 0 700 130" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="20" y="6" width="128" height="40" rx="5" /><text x="84" y="31"
-                    text-anchor="middle">fold 1</text>
-                <rect class="b" x="156" y="6" width="128" height="40" rx="5" /><text x="220" y="31"
-                    text-anchor="middle">…</text>
-                <rect class="b hl" x="292" y="6" width="128" height="40" rx="5" /><text x="356" y="31"
-                    text-anchor="middle">fold p</text>
-                <rect class="b" x="428" y="6" width="128" height="40" rx="5" /><text x="492" y="31"
-                    text-anchor="middle">…</text>
-                <rect class="b" x="564" y="6" width="128" height="40" rx="5" /><text x="628" y="31"
-                    text-anchor="middle">fold P<tspan dy="4" font-size="9">i</tspan></text><text x="350" y="68"
-                    text-anchor="middle">Units of experiment i are randomly split into P<tspan dy="4" font-size="9">i
-                    </tspan>
-                    <tspan dy="-4"> folds</tspan>
-                </text><text x="350" y="92" text-anchor="middle">Remaining folds O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5" font-size="9">−p</tspan>: apply D to select the winning arm
-                </text><text x="350" y="116" text-anchor="middle">Fold p: estimate the reward of that arm</text>
+
+            <!-- SVG diagram showing experiment splitting into P_i folds and data separation -->
+            <svg class="fig" viewBox="0 0 700 138" role="img" xmlns="http://www.w3.org/2000/svg">
+                <!-- Fold boxes -->
+                <rect class="b" x="20" y="6" width="124" height="38" rx="5" />
+                <text x="82" y="30" text-anchor="middle">fold 1</text>
+
+                <rect class="b" x="154" y="6" width="124" height="38" rx="5" />
+                <text x="216" y="30" text-anchor="middle">…</text>
+
+                <rect class="b hl" x="288" y="6" width="124" height="38" rx="5" />
+                <text x="350" y="30" text-anchor="middle">fold p (M<tspan dy="4" font-size="9">ip</tspan>
+                    <tspan dy="-4"> units)</tspan>
+                </text>
+
+                <rect class="b" x="422" y="6" width="124" height="38" rx="5" />
+                <text x="484" y="30" text-anchor="middle">…</text>
+
+                <rect class="b" x="556" y="6" width="124" height="38" rx="5" />
+                <text x="618" y="30" text-anchor="middle">fold P<tspan dy="4" font-size="9">i</tspan></text>
+
+                <!-- Bracket/Split mapping below folds -->
+                <rect class="b" x="20" y="62" width="380" height="68" rx="6" />
+                <text x="210" y="84" text-anchor="middle" font-weight="bold">Selection Data: O<tspan dy="-5"
+                        font-size="9">i</tspan>
+                    <tspan dy="5" font-size="9">−p</tspan> (all folds except p)
+                </text>
+                <text x="210" y="104" text-anchor="middle">Apply decision rule D(O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5" font-size="9">−p</tspan>) to pick winning arm
+                </text>
+                <text x="210" y="122" text-anchor="middle" fill="var(--mute)">Separated from evaluation data</text>
+
+                <path d="M404 96 h24 m-6 -4 l6 4 l-6 4" class="ar" />
+
+                <rect class="b hl" x="434" y="62" width="246" height="68" rx="6" />
+                <text x="557" y="84" text-anchor="middle" font-weight="bold">Evaluation Data: fold p</text>
+                <text x="557" y="104" text-anchor="middle">Estimate reward R̂<tspan dy="-5" font-size="9">CV</tspan>
+                    <tspan dy="5" font-size="9">ip</tspan> of chosen arm
+                </text>
+                <text x="557" y="122" text-anchor="middle" fill="var(--mute)">Eliminates winner’s curse</text>
             </svg>
+
             <div class="cols">
                 <div class="box">
                     <h3>Algorithm</h3>
                     <ul>
                         <li>Randomly split the units in experiment i into P<sub>i</sub> folds.</li>
                         <li>For i = 1,…,N and p = 1,…,P<sub>i</sub>: apply D(O<sup>i</sup><sub>−p</sub>) to select a
-                            winning arm, then estimate that arm’s reward on the p-th fold.</li>
-                        <li>Average over all folds and experiments (weighted).</li>
+                            winning arm, then estimate the reward of D(O<sup>i</sup><sub>−p</sub>) on the p-th fold.
+                        </li>
+                        <li>Estimate the mean reward as the (weighted) mean of R̂<sup>CV</sup><sub>ip</sub> over all
+                            folds and experiments.</li>
                     </ul>
                 </div>
                 <div class="box">
-                    <h3>Why it helps</h3>
+                    <h3>Estimators &amp; Mechanism</h3>
+                    <div class="eq">R̂<sup>CV</sup><sub>ip</sub> = (1/M<sub>ip</sub>) Σ<sub>m=1..M<sub>ip</sub></sub>
+                        Σ<sub>k=1..K<sub>i</sub></sub> 1(D(O<sup>i</sup><sub>−p</sub>) = k)
+                        ψ(O<sup>i</sup><sub>km</sub>)</div>
+                    <div class="eq">Γ̂<sup>CV</sup> = (1 / Σ<sub>i=1..N</sub> P<sub>i</sub>) Σ<sub>i=1..N</sub>
+                        Σ<sub>p=1..P<sub>i</sub></sub> R̂<sup>CV</sup><sub>ip</sub></div>
                     <ul>
-                        <li>The data used to choose the winning arm is separate from the data used to estimate that
-                            arm’s reward, eliminating the winner’s curse.</li>
+                        <li><b>Separation:</b> separates the data used to choose the winning arm from the data used to
+                            estimate its reward, eliminating the winner’s curse.</li>
                     </ul>
                 </div>
             </div>
-            <div class="eq">R̂<sup>CV</sup><sub>ip</sub> = (1/M<sub>ip</sub>) Σ<sub>m=1..M<sub>ip</sub></sub>
-                Σ<sub>k</sub> 1(D(O<sup>i</sup><sub>−p</sub>) = k) ψ(O<sup>i</sup><sub>km</sub>) Γ̂<sup>CV</sup> =
-                (1/Σ<sub>i</sub>P<sub>i</sub>) Σ<sub>i=1..N</sub> Σ<sub>p=1..P<sub>i</sub></sub>
-                R̂<sup>CV</sup><sub>ip</sub></div>
-            <p class="note">M<sub>ip</sub> is the number of units in fold p of experiment i.</p>
         </section>
 
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (remaining bias)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 4/6</p>
             <h2>The remaining bias of the CV estimator</h2>
-            <svg class="fig" viewBox="0 0 700 74" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="335" height="66" rx="6" /><text x="168" y="25"
-                    text-anchor="middle">Target</text><text x="168" y="41" text-anchor="middle">rule applied to
-                    the</text><text x="168" y="57" text-anchor="middle">full data: D(O<tspan dy="-5" font-size="9">i
-                    </tspan>
-                    <tspan dy="5">)</tspan>
+
+            <!-- SVG diagram comparing full-sample rule vs split-sample rule -->
+            <svg class="fig" viewBox="0 0 700 78" role="img" xmlns="http://www.w3.org/2000/svg">
+                <rect class="b" x="0" y="4" width="215" height="70" rx="6" />
+                <text x="107" y="24" text-anchor="middle" font-weight="bold">Target Estimand</text>
+                <text x="107" y="43" text-anchor="middle">Rule applied to full sample O<tspan dy="-5" font-size="9">i
+                    </tspan></text>
+                <text x="107" y="61" text-anchor="middle">(all M<tspan dy="4" font-size="9">i</tspan>
+                    <tspan dy="-4"> observations)</tspan>
                 </text>
-                <path d="M338 37.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b hl" x="365" y="4" width="335" height="66" rx="6" /><text x="532" y="25"
-                    text-anchor="middle">CV estimates</text><text x="532" y="41" text-anchor="middle">rule applied
-                    to</text><text x="532" y="57" text-anchor="middle">O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5" font-size="9">−p</tspan> (first (P−1)/P)
+
+                <path d="M219 39 h22 m-6 -4 l6 4 l-6 4" class="ar" />
+
+                <rect class="b hl" x="245" y="4" width="215" height="70" rx="6" />
+                <text x="352" y="24" text-anchor="middle" font-weight="bold">CV Selection Sample</text>
+                <text x="352" y="43" text-anchor="middle">Rule applied to O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5" font-size="9">−p</tspan>
+                </text>
+                <text x="352" y="61" text-anchor="middle">((P−1)/P fraction of data)</text>
+
+                <path d="M464 39 h22 m-6 -4 l6 4 l-6 4" class="ar" />
+
+                <rect class="b" x="490" y="4" width="210" height="70" rx="6" />
+                <text x="595" y="24" text-anchor="middle" font-weight="bold">Consequence (Eq. 4)</text>
+                <text x="595" y="43" text-anchor="middle">Arm selection probabilities</text>
+                <text x="595" y="61" text-anchor="middle">Pr(D(O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5" font-size="9">−p</tspan>)=k) ≠ Pr(D(O<tspan dy="-5" font-size="9">i</tspan>
+                    <tspan dy="5">)=k)</tspan>
                 </text>
             </svg>
+
             <div class="eq">E[R̂<sup>CV</sup><sub>ip</sub>] − R<sub>i,D(O<sup>i</sup>)</sub> = Σ<sub>k=1..K</sub> (
                 (1/P) Σ<sub>p=1..P</sub> Pr(D(O<sup>i</sup><sub>−p</sub>) = k) − Pr(D(O<sup>i</sup>) = k) )
                 R<sub>ik</sub> (4)</div>
-            <ul>
-                <li><b>Cause:</b> the decision rule is no longer applied to the full sample, which changes the
-                    probability with which each arm is chosen (Eq. 4).</li>
-                <li><b>Remedy 1 — more folds P.</b> With equal fold sizes M<sub>ip</sub> = M<sub>i</sub>/P, CV is
-                    unbiased for the expected reward of the rule applied to the first (P−1)/P fraction of the data. The
-                    two estimands become very close as P approaches M<sub>i</sub>. Even leave-one-out tests a rule using
-                    M<sub>i</sub>−1 observations, still technically different; this can matter when experiments are
-                    barely powered to detect effects between arms. The paper recommends assessing sensitivity of the CV
-                    estimator to P.</li>
-                <li><b>Remedy 2 — random M<sub>i</sub>.</b> When the amount of data per experiment is itself random
-                    (Poisson), CV has zero bias on average up to a scaling (next slides).</li>
-            </ul>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width:24%">Approach</th>
+                        <th style="width:42%">Mechanism &amp; Properties</th>
+                        <th style="width:34%">Caveat / Practical Guidance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b>1. Increase folds P</b><br><span class="note">(Equal fold sizes M<sub>ip</sub> =
+                                M<sub>i</sub>/P)</span></td>
+                        <td>Unbiased for the rule applied to the first <b>(P−1)/P</b> fraction of the data; approaches
+                            full-sample estimand as P → M<sub>i</sub>.</td>
+                        <td>Leave-one-out still uses <b>M<sub>i</sub>−1</b> observations (matters when experiments are
+                            barely powered). Assess sensitivity of CV estimator to P.</td>
+                    </tr>
+                    <tr>
+                        <td><b>2. Random M<sub>i</sub></b><br><span class="note">(M<sub>i</sub> ~ Poisson(M₀))</span>
+                        </td>
+                        <td>Consistent with enrolling a fixed percentage of incoming units over a fixed time period;
+                            incurs <b>zero bias on average</b> up to a scaling.</td>
+                        <td>Formalized via leave-ℓ-out CV in Theorems 3.1 and 3.2 (next slides).</td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
 
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (Theorem 3.1)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 5/6</p>
             <h2>Theorem 3.1 and the Stein–Chen proof idea</h2>
-            <svg class="fig" viewBox="0 0 700 70" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="152" height="62" rx="6" /><text x="76" y="31"
-                    text-anchor="middle">Conditional on M<tspan dy="4" font-size="9">i</tspan></text><text x="76" y="47"
-                    text-anchor="middle">P<tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4">·R</tspan>
-                    <tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4">(M</tspan>
-                    <tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4">−ℓ)</tspan>
-                </text>
-                <path d="M156 35.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="182" y="4" width="152" height="62" rx="6" /><text x="259" y="31"
-                    text-anchor="middle">Total expectation</text><text x="259" y="47" text-anchor="middle">E[R<tspan
-                        dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4">(M</tspan>
-                    <tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4">)]</tspan>
-                </text>
-                <path d="M338 35.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b hl" x="365" y="4" width="152" height="62" rx="6" /><text x="441" y="31"
-                    text-anchor="middle">Stein–Chen identity</text><text x="441" y="47" text-anchor="middle">applied ℓ
-                    times</text>
-                <path d="M520 35.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="548" y="4" width="152" height="62" rx="6" /><text x="624" y="31"
-                    text-anchor="middle">P<tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4"> = ℓ!</tspan>
-                    <tspan dy="-5" font-size="9">−1</tspan>
-                    <tspan dy="5">Π(M</tspan>
-                    <tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4">−j)</tspan>
-                </text><text x="624" y="47" text-anchor="middle">gives the result</text>
+
+            <!-- Upgraded Visual SVG: Poisson Sample-Size Shift Mechanism -->
+            <svg class="fig" viewBox="0 0 700 135" role="img" xmlns="http://www.w3.org/2000/svg">
+                <!-- Left: CV Observation at size M_i - l -->
+                <rect class="b" x="10" y="15" width="195" height="90" rx="6" />
+                <text x="107" y="36" text-anchor="middle" font-weight="bold">1. Leave-ℓ-out CV</text>
+                <!-- Mini sample blocks representing M_i - l vs l -->
+                <rect x="28" y="48" width="110" height="18" rx="3" fill="currentColor" fill-opacity="0.15" stroke="currentColor" />
+                <text x="83" y="61" text-anchor="middle" font-size="10">M<tspan dy="3" font-size="8">i</tspan><tspan dy="-3"> − ℓ (Select)</tspan></text>
+                <rect x="142" y="48" width="45" height="18" rx="3" stroke="currentColor" stroke-dasharray="3,2" fill="none" />
+                <text x="164" y="61" text-anchor="middle" font-size="10">ℓ (Eval)</text>
+                <text x="107" y="88" text-anchor="middle" font-size="11">Yields P<tspan dy="3" font-size="8">i</tspan><tspan dy="-3"> · R</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">(M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">−ℓ)</tspan></text>
+
+                <!-- Curved Shift Arrow (Stein-Chen) -->
+                <path d="M 212 60 Q 350 10 482 56" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4,3" />
+                <path d="M 476 51 L 484 57 L 474 59" class="ar" />
+                
+                <!-- Center Badge: Stein-Chen Identity -->
+                <rect class="b hl" x="245" y="42" width="210" height="58" rx="6" />
+                <text x="350" y="62" text-anchor="middle" font-weight="bold">2. Stein–Chen Identity (×ℓ)</text>
+                <text x="350" y="79" text-anchor="middle" font-size="11">M₀<tspan dy="-4" font-size="8">ℓ</tspan><tspan dy="4"> E[f(M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">)] = E[M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">⋯(M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">−ℓ+1)f(M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">−ℓ)]</text>
+                <text x="350" y="93" text-anchor="middle" font-size="10" fill="var(--mute)">Shifts sample size back by +ℓ</text>
+
+                <!-- Right: Unbiased Full-Sample Target -->
+                <rect class="b hl" x="495" y="15" width="195" height="90" rx="6" />
+                <text x="592" y="36" text-anchor="middle" font-weight="bold">3. Target Estimand</text>
+                <!-- Full sample block -->
+                <rect x="515" y="48" width="155" height="18" rx="3" fill="currentColor" fill-opacity="0.25" stroke="currentColor" />
+                <text x="592" y="61" text-anchor="middle" font-size="10">Full sample M<tspan dy="3" font-size="8">i</tspan><tspan dy="-3"> ~ Poisson(M₀)</tspan></text>
+                <text x="592" y="88" text-anchor="middle" font-size="11" font-weight="bold">Exact E[R<tspan dy="3" font-size="8">i,D(Oⁱ)</tspan><tspan dy="-3">] (Zero Bias)</tspan></text>
             </svg>
-            <p>Setting: M<sub>i</sub> ~ Poisson(M₀) (consistent with enrolling a fixed percentage of incoming units over
-                a fixed time period); leave-ℓ-out CV with P<sub>i</sub> = ℓ!<sup>−1</sup>
+
+            <p>Setting: M<sub>i</sub> ~ Poisson(M₀) (consistent with enrolling a fixed percentage of incoming units over a
+                fixed time period); leave-ℓ-out CV with P<sub>i</sub> = ℓ!<sup>−1</sup>
                 Π<sub>j=0..ℓ−1</sub>(M<sub>i</sub>−j) folds, each a subset of ℓ units.</p>
             <div class="eq"><b>Theorem 3.1.</b> E[ M₀<sup>−ℓ</sup> ℓ! Σ<sub>p=1..P<sub>i</sub></sub>
                 R̂<sup>CV</sup><sub>ip</sub> ] = E[ R<sub>i,D(O<sup>i</sup>)</sub> ]</div>
@@ -626,32 +772,51 @@
                 set as N → ∞, without requiring M<sub>i</sub> → ∞.</p>
         </section>
 
+        <!-- SLIDE 6/6: Theorem 3.2 -->
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (Theorem 3.2)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 6/6</p>
             <h2>Theorem 3.2 and the Chernoff / union bound proof idea</h2>
-            <svg class="fig" viewBox="0 0 700 70" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="116" height="62" rx="6" /><text x="58" y="31"
-                    text-anchor="middle">Unbiased X̄<tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4">(D)</tspan>
-                </text><text x="58" y="47" text-anchor="middle">(Theorem 3.1)</text>
-                <path d="M119 35 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="146" y="4" width="116" height="62" rx="6" /><text x="204" y="31"
-                    text-anchor="middle">Bound E[exp(·)]</text><text x="204" y="47" text-anchor="middle">≤
-                    exp(t²C²/(N·M₀))</text>
-                <path d="M265 35 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="292" y="4" width="116" height="62" rx="6" /><text x="350" y="31"
-                    text-anchor="middle">Chernoff bound</text><text x="350" y="47" text-anchor="middle">for each
-                    D</text>
-                <path d="M411 35 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="438" y="4" width="116" height="62" rx="6" /><text x="496" y="31"
-                    text-anchor="middle">Union bound</text><text x="496" y="47" text-anchor="middle">over |𝒟|
-                    rules</text>
-                <path d="M557 35 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b hl" x="584" y="4" width="116" height="62" rx="6" /><text x="642" y="31"
-                    text-anchor="middle">O<tspan dy="4" font-size="9">p</tspan>
-                    <tspan dy="-4">(√(log|𝒟|/</tspan>
-                </text><text x="642" y="47" text-anchor="middle">(N·M₀)))</text>
+
+            <!-- Upgraded Visual SVG: Concentration & Union Bound Funnel -->
+            <svg class="fig" viewBox="0 0 700 135" role="img" xmlns="http://www.w3.org/2000/svg">
+                <!-- Left: Candidate Rules Pool |D| -->
+                <rect class="b" x="10" y="12" width="175" height="108" rx="6" />
+                <text x="97" y="32" text-anchor="middle" font-weight="bold">Candidate Rules (|𝒟|)</text>
+                <!-- Multiple rule dots/bars -->
+                <line x1="30" y1="48" x2="165" y2="48" stroke="currentColor" stroke-width="2" />
+                <text x="97" y="45" text-anchor="middle" font-size="9">D₁: X̄<tspan dy="2" font-size="7">i</tspan><tspan dy="-2">(D₁) centered at 0</tspan></text>
+                <line x1="30" y1="68" x2="165" y2="68" stroke="currentColor" stroke-width="2" />
+                <text x="97" y="65" text-anchor="middle" font-size="9">D₂: X̄<tspan dy="2" font-size="7">i</tspan><tspan dy="-2">(D₂) centered at 0</tspan></text>
+                <text x="97" y="84" text-anchor="middle" font-size="11">⋮</text>
+                <line x1="30" y1="102" x2="165" y2="102" stroke="currentColor" stroke-width="2" />
+                <text x="97" y="99" text-anchor="middle" font-size="9">D<tspan dy="2" font-size="7">|𝒟|</tspan><tspan dy="-2">: bounded by C</tspan></text>
+
+                <!-- Arrow 1 -->
+                <path d="M 190 66 H 222 m -6 -4 l 6 4 l -6 4" class="ar" />
+
+                <!-- Middle: Bell Curve / Tail Concentration (Chernoff) -->
+                <rect class="b" x="228" y="12" width="215" height="108" rx="6" />
+                <text x="335" y="32" text-anchor="middle" font-weight="bold">Single-Rule Concentration</text>
+                <!-- Bell Curve Path -->
+                <path d="M 248 92 Q 285 92 305 68 T 335 44 T 365 68 Q 385 92 422 92" fill="none" stroke="currentColor" stroke-width="2" />
+                <!-- Shaded tails -->
+                <path d="M 248 92 Q 270 92 282 84 L 282 92 Z" fill="currentColor" fill-opacity="0.35" />
+                <path d="M 422 92 Q 400 92 388 84 L 388 92 Z" fill="currentColor" fill-opacity="0.35" />
+                <line x1="335" y1="40" x2="335" y2="95" stroke="currentColor" stroke-dasharray="2,2" />
+                <text x="335" y="109" text-anchor="middle" font-size="10">Chernoff tail ≤ 2exp(−N·M₀·ε² / 4C²)</text>
+
+                <!-- Arrow 2: Union Bound -->
+                <path d="M 448 66 H 480 m -6 -4 l 6 4 l -6 4" class="ar" />
+
+                <!-- Right: Uniform Regret Bound -->
+                <rect class="b hl" x="486" y="12" width="204" height="108" rx="6" />
+                <text x="588" y="34" text-anchor="middle" font-weight="bold">Union Bound over |𝒟|</text>
+                <text x="588" y="55" text-anchor="middle" font-size="11">Simultaneous control across</text>
+                <text x="588" y="70" text-anchor="middle" font-size="11">all |𝒟| decision rules</text>
+                <rect x="502" y="80" width="172" height="28" rx="4" fill="currentColor" fill-opacity="0.12" />
+                <text x="588" y="98" text-anchor="middle" font-weight="bold" font-size="12">Regret = O<tspan dy="3" font-size="9">p</tspan><tspan dy="-3">(√(log|𝒟| / N·M₀))</tspan></text>
             </svg>
+
             <div class="eq"><b>Theorem 3.2.</b> Suppose M<sub>i</sub> ~ Poisson(M₀),
                 ‖ψ(O<sup>i</sup><sub>km</sub>)‖<sub>∞</sub> &lt; ∞, |𝒟| &lt; ∞, and D̂ ∈ argmax<sub>D∈𝒟</sub>
                 Γ̂<sup>CV</sup>(D) with ℓ = 1 (leave-one-out, P<sub>i</sub> = M<sub>i</sub>). Then
@@ -671,6 +836,7 @@
                 <li>“The rest follows by a Chernoff and union bound.”</li>
             </ul>
         </section>
+
 
         <!-- PART 3 -->
         <section class="slide" data-part="3" data-tag="Part 3 · Sec. 4.1">
