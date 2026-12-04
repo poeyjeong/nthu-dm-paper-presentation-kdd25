@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday Movie Artwork Selection</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #f1f5f9 50%, #fef2f2 100%);
+      --card: #ffffff;
+      --sub-card: #f8fafc;
+      --border: #e2e8f0;
+      --xmas-red: #c81e1e;
+      --xmas-red-light: #fef2f2;
+      --xmas-green: #15803d;
+      --xmas-green-light: #f0fdf4;
+      --xmas-gold: #d97706;
+      --xmas-gold-light: #fffbeb;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--xmas-red);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      background: var(--xmas-red);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      display: inline-block;
+    }
+
+    h2 { margin: 8px 0 0 0; font-size: 22px; color: var(--text-main); }
+    .subtitle { color: var(--text-muted); font-size: 14px; margin: 4px 0 0 0; }
+
+    .resim-btn {
+      background: var(--text-main);
+      color: #ffffff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+    }
+    .resim-btn:hover { 
+      background: #334155; 
+      transform: translateY(-1px);
+    }
+
+    /* 4 Artwork Cards */
+    .grid-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .artwork-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .art-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .art-card.winner-cv {
+      border-color: var(--xmas-green);
+      box-shadow: 0 4px 14px rgba(21, 128, 61, 0.15);
+    }
+    .art-card.winner-naive {
+      border-color: var(--xmas-red);
+      box-shadow: 0 4px 14px rgba(200, 30, 30, 0.15);
+    }
+    .art-card.winner-both {
+      border-color: var(--xmas-gold);
+      background: var(--xmas-gold-light);
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.2);
+    }
+
+    .tag-container {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 2;
+      align-items: flex-end;
+    }
+
+    .winner-tag {
+      display: none;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+    }
+    .winner-tag.cv { background: var(--xmas-green); }
+    .winner-tag.naive { background: var(--xmas-red); }
+
+    .art-card.winner-cv .winner-tag.cv,
+    .art-card.winner-both .winner-tag.cv { display: block; }
+
+    .art-card.winner-naive .winner-tag.naive,
+    .art-card.winner-both .winner-tag.naive { display: block; }
+
+    .art-img-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #e2e8f0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .art-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    .art-placeholder-text {
+      position: absolute;
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+      padding: 8px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .art-info { padding: 12px; }
+    .art-name { font-weight: 700; font-size: 13.5px; margin-bottom: 6px; color: var(--text-main); }
+    .art-stat { font-size: 12.5px; color: var(--text-muted); display: flex; justify-content: space-between; margin-top: 3px; }
+    .art-stat span.val { color: var(--text-main); font-weight: 700; }
+
+    /* Side-by-Side Comparison Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .method-column {
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .method-column.cv-col {
+      background: var(--xmas-green-light);
+      border: 2px solid #bbf7d0;
+    }
+
+    .method-column.naive-col {
+      background: var(--xmas-red-light);
+      border: 2px solid #fecaca;
+    }
+
+    .col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(0,0,0,0.08);
+      padding-bottom: 10px;
+    }
+
+    .col-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .cv-col .col-title { color: var(--xmas-green); }
+    .naive-col .col-title { color: var(--xmas-red); }
+
+    .col-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      color: #fff;
+    }
+    .cv-col .col-pill { background: var(--xmas-green); }
+    .naive-col .col-pill { background: var(--xmas-red); }
+
+    .step-card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 14px;
+      border: 1px solid rgba(0,0,0,0.06);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .step-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin: 0 0 10px 0;
+    }
+
+    /* Crowd Dots */
+    .crowd-panel {
+      background: var(--sub-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .crowd-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .crowd-dots {
+      display: grid;
+      grid-template-columns: repeat(25, 1fr);
+      gap: 3px;
+    }
+    .user-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: all 0.25s ease;
+    }
+    .user-dot.active-green { background: var(--xmas-green); transform: scale(1.15); }
+    .user-dot.active-red { background: var(--xmas-red); transform: scale(1.15); }
+    .user-dot.active-gold { background: var(--xmas-gold); transform: scale(1.15); }
+    .user-dot.muted { background: #e2e8f0; opacity: 0.45; }
+
+    /* Metrics inside Column */
+    .col-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .metric-box {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .metric-sub {
+      font-size: 11.5px;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .artwork-grid { grid-template-columns: repeat(2, 1fr); }
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <span class="badge">🎄 CHRISTMAS MOVIE A/B/C/D TEST</span>
+      <h2>Cross-Validation vs. Naive Evaluation</h2>
+      <p class="subtitle">Total Users: 1,000,000 | True Underlying CTR for all 4 thumbnails = <strong>8.00%</strong></p>
+    </div>
+    <button class="resim-btn" onclick="simulate()">🎲 Resample Simulation</button>
+  </div>
+
+  <!-- 4 Artwork Variants (K = 4 Arms) -->
+  <div class="grid-title">
+    <span>Holiday Movie Artwork Variants (K = 4 Arms)</span>
+    <span>*1 dot in grids below ≈ 5,000 users</span>
+  </div>
+
+  <div class="artwork-grid" id="artwork-grid">
+    <!-- Arm 1 -->
+    <div class="art-card" id="card-0">
+      <div class="tag-container">
+        <span class="winner-tag cv">✅ CV Winner</span>
+        <span class="winner-tag naive">❌ Naive Winner</span>
+      </div>
+      <div class="art-img-box" style="background: linear-gradient(135deg, #fee2e2, #fecaca);">
+        <img src="image/family.jpg" alt="Christmas Family Thumbnail" onerror="this.style.display='none'">
+        <div class="art-placeholder-text">image/family.jpg</div>
+      </div>
+      <div class="art-info">
+        <div class="art-name">Arm 1: Cozy Family Gathering</div>
+        <div class="art-stat"><span>Train CTR (500k):</span> <span class="val" id="train-ctr-0">-</span></div>
+        <div class="art-stat"><span>Val CTR (500k):</span> <span class="val" id="val-ctr-0">-</span></div>
+        <div class="art-stat"><span>Pooled CTR (1M):</span> <span class="val" id="pool-ctr-0">-</span></div>
+      </div>
+    </div>
+
+    <!-- Arm 2 -->
+    <div class="art-card" id="card-1">
+      <div class="tag-container">
+        <span class="winner-tag cv">✅ CV Winner</span>
+        <span class="winner-tag naive">❌ Naive Winner</span>
+      </div>
+      <div class="art-img-box" style="background: linear-gradient(135deg, #dcfce7, #bbf7d0);">
+        <img src="image/meal.jpg" alt="Christmas Dinner Thumbnail" onerror="this.style.display='none'">
+        <div class="art-placeholder-text">image/meal.jpg</div>
+      </div>
+      <div class="art-info">
+        <div class="art-name">Arm 2: Festive Holiday Feast</div>
+        <div class="art-stat"><span>Train CTR (500k):</span> <span class="val" id="train-ctr-1">-</span></div>
+        <div class="art-stat"><span>Val CTR (500k):</span> <span class="val" id="val-ctr-1">-</span></div>
+        <div class="art-stat"><span>Pooled CTR (1M):</span> <span class="val" id="pool-ctr-1">-</span></div>
+      </div>
+    </div>
+
+    <!-- Arm 3 -->
+    <div class="art-card" id="card-2">
+      <div class="tag-container">
+        <span class="winner-tag cv">✅ CV Winner</span>
+        <span class="winner-tag naive">❌ Naive Winner</span>
+      </div>
+      <div class="art-img-box" style="background: linear-gradient(135deg, #fef3c7, #fde68a);">
+        <img src="image/present.jpg" alt="Christmas Gifts Thumbnail" onerror="this.style.display='none'">
+        <div class="art-placeholder-text">image/present.jpg</div>
+      </div>
+      <div class="art-info">
+        <div class="art-name">Arm 3: Magical Gift Box</div>
+        <div class="art-stat"><span>Train CTR (500k):</span> <span class="val" id="train-ctr-2">-</span></div>
+        <div class="art-stat"><span>Val CTR (500k):</span> <span class="val" id="val-ctr-2">-</span></div>
+        <div class="art-stat"><span>Pooled CTR (1M):</span> <span class="val" id="pool-ctr-2">-</span></div>
+      </div>
+    </div>
+
+    <!-- Arm 4 -->
+    <div class="art-card" id="card-3">
+      <div class="tag-container">
+        <span class="winner-tag cv">✅ CV Winner</span>
+        <span class="winner-tag naive">❌ Naive Winner</span>
+      </div>
+      <div class="art-img-box" style="background: linear-gradient(135deg, #e0f2fe, #bae6fd);">
+        <img src="image/tree.jpg" alt="Christmas Tree Thumbnail" onerror="this.style.display='none'">
+        <div class="art-placeholder-text">image/tree.jpg</div>
+      </div>
+      <div class="art-info">
+        <div class="art-name">Arm 4: Sparkling Pine Tree</div>
+        <div class="art-stat"><span>Train CTR (500k):</span> <span class="val" id="train-ctr-3">-</span></div>
+        <div class="art-stat"><span>Val CTR (500k):</span> <span class="val" id="val-ctr-3">-</span></div>
+        <div class="art-stat"><span>Pooled CTR (1M):</span> <span class="val" id="pool-ctr-3">-</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Comparison Columns -->
+  <div class="compare-grid">
+    
+    <!-- LEFT COLUMN: Cross-Validation -->
+    <div class="method-column cv-col">
+      <div class="col-header">
+        <h3 class="col-title">✅ 1. Cross-Validation (Split Data)</h3>
+        <span class="col-pill">Unbiased</span>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Step 1: Select Winner on Train Fold (500k users)</div>
+        <p class="step-desc" id="cv-step1-desc">Selected: -</p>
+        <div class="crowd-panel">
+          <div class="crowd-header">
+            <span>Train Fold (500k)</span>
+            <span style="color: var(--xmas-gold);">25 dots (~125k) selected k*</span>
+          </div>
+          <div class="crowd-dots" id="cv-train-dots"></div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Step 2: Evaluate on Held-Out Val Fold (500k users)</div>
+        <p class="step-desc">Evaluates ONLY on independent users who saw the winning artwork (~125k users). No data overlap.</p>
+        <div class="crowd-panel">
+          <div class="crowd-header">
+            <span>Validation Fold (500k)</span>
+            <span style="color: var(--xmas-green);">25 dots (~125k) evaluated</span>
+          </div>
+          <div class="crowd-dots" id="cv-val-dots"></div>
+        </div>
+      </div>
+
+      <div class="col-metrics">
+        <div class="metric-box">
+          <div class="metric-label">Estimated CTR</div>
+          <div class="metric-value" id="cv-est-ctr" style="color: var(--xmas-green);">-</div>
+          <div class="metric-sub" id="cv-avg-sub" style="color: var(--text-muted);">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Estimation Error</div>
+          <div class="metric-value" id="cv-bias-val" style="color: var(--xmas-green);">-</div>
+          <div class="metric-sub" id="cv-bias-desc" style="color: var(--xmas-green);">-</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Naive / Pooled Evaluation -->
+    <div class="method-column naive-col">
+      <div class="col-header">
+        <h3 class="col-title">❌ 2. Naive / Pooled (All 1M Users)</h3>
+        <span class="col-pill">Biased (Winner's Curse)</span>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Step 1: Pool All Data Together (1,000k users)</div>
+        <p class="step-desc" id="naive-step1-desc">Selected: -</p>
+        <div class="crowd-panel">
+          <div class="crowd-header">
+            <span>Train Fold Reused (500k)</span>
+            <span style="color: var(--xmas-red);">25 dots (~125k) reused!</span>
+          </div>
+          <div class="crowd-dots" id="naive-train-dots"></div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-title">Step 2: Evaluate on the Exact Same Data</div>
+        <p class="step-desc">Picking <code>max()</code> across all 1M logs (~250k matched users) and scoring on those same logs inflates CTR.</p>
+        <div class="crowd-panel">
+          <div class="crowd-header">
+            <span>Val Fold Reused (500k)</span>
+            <span style="color: var(--xmas-red);">+25 dots (~125k) = 250k total</span>
+          </div>
+          <div class="crowd-dots" id="naive-val-dots"></div>
+        </div>
+      </div>
+
+      <div class="col-metrics">
+        <div class="metric-box">
+          <div class="metric-label">Estimated CTR</div>
+          <div class="metric-value" id="naive-est-ctr" style="color: var(--xmas-red);">-</div>
+          <div class="metric-sub" id="naive-avg-sub" style="color: var(--text-muted);">-</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Estimation Error</div>
+          <div class="metric-value" id="naive-bias-val" style="color: var(--xmas-red);">-</div>
+          <div class="metric-sub" id="naive-bias-desc" style="color: var(--xmas-red);">-</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const TRUE_CTR = 0.08;
+  const USERS_PER_ARM_PER_FOLD = 125000;
+  
+  const armNames = [
+    "Arm 1: Cozy Family Gathering",
+    "Arm 2: Festive Holiday Feast",
+    "Arm 3: Magical Gift Box",
+    "Arm 4: Sparkling Pine Tree"
+  ];
+
+  let trainCtrs = [];
+  let valCtrs = [];
+
+  let simCount = 0;
+  let sumCvCtr = 0;
+  let sumNaiveCtr = 0;
+
+  function populateGrid(elementId, assignments) {
+    const container = document.getElementById(elementId);
+    container.innerHTML = '';
+    assignments.forEach((arm) => {
+      const dot = document.createElement('span');
+      dot.className = 'user-dot';
+      dot.dataset.arm = arm;
+      dot.title = `${armNames[arm]} (~5,000 users)`;
+      container.appendChild(dot);
+    });
+  }
+
+  function initDotGrids() {
+    const armAssignments = [];
+    for (let arm = 0; arm < 4; arm++) {
+      for (let k = 0; k < 25; k++) armAssignments.push(arm);
+    }
+    const shuffledTrain = [...armAssignments].sort((a, b) => Math.sin(a * 17 + b * 31) - 0.1);
+    const shuffledVal = [...armAssignments].sort((a, b) => Math.cos(a * 23 + b * 13) - 0.1);
+
+    populateGrid('cv-train-dots', shuffledTrain);
+    populateGrid('cv-val-dots', shuffledVal);
+    populateGrid('naive-train-dots', shuffledTrain);
+    populateGrid('naive-val-dots', shuffledVal);
+  }
+
+  function sampleBinomialCTR(n, p) {
+    const std = Math.sqrt((p * (1 - p)) / n);
+    const u1 = Math.random();
+    const u2 = Math.random();
+    const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+    return Math.max(0.02, p + z * std * 14);
+  }
+
+  function simulate() {
+    trainCtrs = [];
+    valCtrs = [];
+
+    for (let i = 0; i < 4; i++) {
+      trainCtrs.push(sampleBinomialCTR(USERS_PER_ARM_PER_FOLD, TRUE_CTR));
+      valCtrs.push(sampleBinomialCTR(USERS_PER_ARM_PER_FOLD, TRUE_CTR));
+    }
+
+    // 1. CV Winner (เลือกจาก Train เท่านั้น)
+    let cvWinner = 0;
+    for (let i = 1; i < 4; i++) {
+      if (trainCtrs[i] > trainCtrs[cvWinner]) cvWinner = i;
+    }
+    const currentCvEst = valCtrs[cvWinner];
+
+    // 2. Naive Winner (เลือกจากก้อนรวม Train + Val)
+    let naiveWinner = 0;
+    for (let i = 1; i < 4; i++) {
+      const pooledCur = (trainCtrs[i] + valCtrs[i]) / 2;
+      const pooledBest = (trainCtrs[naiveWinner] + valCtrs[naiveWinner]) / 2;
+      if (pooledCur > pooledBest) naiveWinner = i;
+    }
+    const currentNaiveEst = (trainCtrs[naiveWinner] + valCtrs[naiveWinner]) / 2;
+
+    simCount++;
+    sumCvCtr += currentCvEst;
+    sumNaiveCtr += currentNaiveEst;
+
+    render(cvWinner, naiveWinner, currentCvEst, currentNaiveEst);
+  }
+
+  function highlightDots(elementId, winnerIdx, activeClass, inactiveClass) {
+    const dots = document.getElementById(elementId).children;
+    for (let d = 0; d < dots.length; d++) {
+      const isWinner = Number(dots[d].dataset.arm) === winnerIdx;
+      dots[d].className = isWinner ? `user-dot ${activeClass}` : `user-dot ${inactiveClass}`;
+    }
+  }
+
+  function render(cvWinner, naiveWinner, cvEst, naiveEst) {
+    // อัปเดตการ์ด 4 รูปด้านบน
+    for (let i = 0; i < 4; i++) {
+      const card = document.getElementById(`card-${i}`);
+      const isCvWin = (i === cvWinner);
+      const isNaiveWin = (i === naiveWinner);
+
+      if (isCvWin && isNaiveWin) card.className = 'art-card winner-both';
+      else if (isCvWin) card.className = 'art-card winner-cv';
+      else if (isNaiveWin) card.className = 'art-card winner-naive';
+      else card.className = 'art-card';
+
+      const pooled = (trainCtrs[i] + valCtrs[i]) / 2;
+      document.getElementById(`train-ctr-${i}`).innerText = (trainCtrs[i] * 100).toFixed(2) + '%';
+      document.getElementById(`val-ctr-${i}`).innerText = (valCtrs[i] * 100).toFixed(2) + '%';
+      document.getElementById(`pool-ctr-${i}`).innerText = (pooled * 100).toFixed(2) + '%';
+    }
+
+    // --- อัปเดตฝั่งซ้าย (Cross-Validation) ---
+    document.getElementById('cv-step1-desc').innerHTML = 
+      `Winner in Train: <strong>${armNames[cvWinner]}</strong> (${(trainCtrs[cvWinner] * 100).toFixed(2)}%)`;
+    highlightDots('cv-train-dots', cvWinner, 'active-gold', '');
+    highlightDots('cv-val-dots', cvWinner, 'active-green', 'muted');
+
+    const avgCv = sumCvCtr / simCount;
+    const cvErr = (cvEst - TRUE_CTR) * 100;
+    const cvTrueBias = (avgCv - TRUE_CTR) * 100;
+
+    document.getElementById('cv-est-ctr').innerText = (cvEst * 100).toFixed(2) + '%';
+    document.getElementById('cv-avg-sub').innerText = `Avg (${simCount} runs): ${(avgCv * 100).toFixed(2)}%`;
+    document.getElementById('cv-bias-val').innerText = `${cvErr >= 0 ? '+' : ''}${cvErr.toFixed(2)}%`;
+    document.getElementById('cv-bias-desc').innerText = `Avg Bias: ${cvTrueBias >= 0 ? '+' : ''}${cvTrueBias.toFixed(2)}% (→ 0%)`;
+
+    // --- อัปเดตฝั่งขวา (Naive / Pooled) ---
+    document.getElementById('naive-step1-desc').innerHTML = 
+      `Winner in Pooled 1M: <strong>${armNames[naiveWinner]}</strong> (${(naiveEst * 100).toFixed(2)}%)`;
+    highlightDots('naive-train-dots', naiveWinner, 'active-red', 'muted');
+    highlightDots('naive-val-dots', naiveWinner, 'active-red', 'muted');
+
+    const avgNaive = sumNaiveCtr / simCount;
+    const naiveErr = (naiveEst - TRUE_CTR) * 100;
+    const naiveTrueBias = (avgNaive - TRUE_CTR) * 100;
+
+    document.getElementById('naive-est-ctr').innerText = (naiveEst * 100).toFixed(2) + '%';
+    document.getElementById('naive-avg-sub').innerText = `Avg (${simCount} runs): ${(avgNaive * 100).toFixed(2)}%`;
+    document.getElementById('naive-bias-val').innerText = `${naiveErr >= 0 ? '+' : ''}${naiveErr.toFixed(2)}%`;
+    document.getElementById('naive-bias-desc').innerText = `Avg Bias: ${naiveTrueBias >= 0 ? '+' : ''}${naiveTrueBias.toFixed(2)}% (> 0%!)`;
+  }
+
+  initDotGrids();
+  for (let s = 0; s < 20; s++) {
+    simulate();
+  }
+</script>
+
+</body>
+</html>
