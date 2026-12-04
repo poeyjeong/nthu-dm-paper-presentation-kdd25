@@ -245,7 +245,7 @@
     <header id="nav" aria-label="Parts"></header>
     <main>
 
-        <!-- TITLE -->
+        <!-- Slide 1: TITLE -->
         <section class="slide" data-part="0" data-tag="Title">
             <p class="tag">Paper presentation · Data Mining</p>
             <h1>Evaluating Decision Rules Across Many Weak Experiments</h1>
@@ -258,518 +258,1472 @@
             </ul>
         </section>
 
-        <!-- PART 1 -->
-        <section class="slide" data-part="1" data-tag="Part 1 · Sec. 1">
-            <p class="tag">Part 1 · Sec. 1 Introduction</p>
-            <h2>Decision rules map experiment results to a launch choice</h2>
-            <svg class="fig" viewBox="0 0 700 66" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="213" height="58" rx="6" />
-                <text x="107" y="28" text-anchor="middle">Experiment results</text>
-                <text x="107" y="45" text-anchor="middle">(thousands of A/B tests)</text>
-                <path d="M216 33.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b hl" x="243" y="4" width="213" height="58" rx="6" />
-                <text x="350" y="28" text-anchor="middle">Decision rule D</text>
-                <text x="350" y="45" text-anchor="middle">(standard operating procedure)</text>
-                <path d="M460 33.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="487" y="4" width="213" height="58" rx="6" />
-                <text x="593" y="28" text-anchor="middle">Arm launched to</text>
-                <text x="593" y="45" text-anchor="middle">general user population</text>
-            </svg>
-            <div class="eq"><b>Simplest rule (Eq. 1):</b> Launch the treatment arm with the <b>largest effect</b> on north star
-                reward <b><i>Y</i></b> (e.g., long-term user retention or revenue).</div>
-            <h3>Common refinements in practice</h3>
-            <table>
-                <tr>
-                    <th>Refinement</th>
-                    <th>Launch condition</th>
-                    <th>Examples / details in paper</th>
-                </tr>
-                <tr>
-                    <td><b>Statistical significance thresholds</b></td>
-                    <td>Effect on <i>Y</i> must be statistically distinguishable from zero.</td>
-                    <td>Filters out effects not distinguishable from zero.</td>
-                </tr>
-                <tr>
-                    <td><b>Proxy metrics</b></td>
-                    <td>Rely on impacts to a blessed metric <i>S</i> positively correlated with <i>Y</i>.</td>
-                    <td>Higher signal-to-noise and/or easier to measure in short, sample-constrained tests; includes
-                        surrogate indices <i>f(S)</i>.</td>
-                </tr>
-                <tr>
-                    <td><b>Guardrail metrics</b></td>
-                    <td>Permit launch only if there is no decline in a guardrail metric.</td>
-                    <td>Metrics negatively correlated with <i>Y</i> or important to minimize (e.g., app crashes,
-                        customer service contacts).</td>
-                </tr>
-            </table>
-            <p><b>Core question:</b> How should organizations evaluate and choose between these (and many other
-                possible) decision rules?</p>
+        <!-- Slide 2: Overview Diagram -->
+        <section class="slide" data-part="0" data-tag="Overview">
+            <p class="tag">Overview · Big Picture</p>
+            <h2>Core Pipeline: From Weak Signals to Cumulative Returns</h2>
+
+            <div style="width: 100%; max-width: 980px; margin: 1.5rem auto;">
+                <svg viewBox="0 0 940 410" xmlns="http://www.w3.org/2000/svg"
+                    style="width: 100%; height: auto; font-family: system-ui, -apple-system, sans-serif;">
+                    <defs>
+                        <!-- Arrowhead markers -->
+                        <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+                        </marker>
+                        <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+                        </marker>
+                        <!-- Subtle drop shadow for cards -->
+                        <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="110%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+                        </filter>
+                    </defs>
+
+                    <!-- Background Panel for Core Challenge -->
+                    <rect x="235" y="15" width="450" height="380" rx="16" fill="#f8fafc" stroke="#cbd5e1"
+                        stroke-dasharray="6,6" stroke-width="1.5" />
+                    <text x="460" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#475569"
+                        letter-spacing="0.8">EVALUATION &amp; DECISION FRAMEWORK</text>
+
+                    <!-- ========================================== -->
+                    <!-- STEP 1: Many Weak Experiments              -->
+                    <!-- ========================================== -->
+                    <g transform="translate(15, 115)" filter="url(#card-shadow)">
+                        <rect width="185" height="175" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+
+                        <!-- Custom Vector Illustration: Lab Flask + Noisy Signal Wave -->
+                        <g transform="translate(68, 14)">
+                            <circle cx="24" cy="22" r="20" fill="#dbeafe" />
+                            <!-- Flask shape -->
+                            <path
+                                d="M19 10 H29 M21 10 V17 L14 30 C13 32 14.5 34 17 34 H31 C33.5 34 35 32 34 30 L27 17 V10"
+                                fill="#ffffff" stroke="#2563eb" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <!-- Liquid inside flask -->
+                            <path d="M16.5 26 H31.5 L33.5 30 C34 31.5 33 33 31 33 H17 C15 33 14 31.5 14.5 30 Z"
+                                fill="#60a5fa" />
+                            <!-- Bubbles -->
+                            <circle cx="22" cy="29" r="1.5" fill="#ffffff" />
+                            <circle cx="27" cy="27" r="1" fill="#ffffff" />
+                        </g>
+
+                        <text x="92.5" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">1.
+                            Many Experiments</text>
+                        <text x="92.5" y="90" text-anchor="middle" font-size="12" fill="#1d4ed8">(e.g., A/B
+                            Tests)</text>
+                        <line x1="25" y1="102" x2="160" y2="102" stroke="#bfdbfe" stroke-width="1.5" />
+                        <text x="92.5" y="124" text-anchor="middle" font-size="12" fill="#334155">• Low
+                            signal-to-noise</text>
+                        <text x="92.5" y="144" text-anchor="middle" font-size="12" fill="#334155">• Small true
+                            effects</text>
+                    </g>
+
+                    <!-- Arrow 1 -> 2 -->
+                    <line x1="200" y1="202" x2="252" y2="202" stroke="#64748b" stroke-width="2.5"
+                        marker-end="url(#arrow)" />
+
+                    <!-- ========================================== -->
+                    <!-- STEP 2: Decision Rule                      -->
+                    <!-- ========================================== -->
+                    <g transform="translate(260, 62)" filter="url(#card-shadow)">
+                        <rect width="195" height="135" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+
+                        <!-- Custom Vector Illustration: Funnel / Filter & Checkmark -->
+                        <g transform="translate(16, 14)">
+                            <rect x="0" y="0" width="34" height="34" rx="8" fill="#f1f5f9" />
+                            <polygon points="7,9 27,9 20,18 20,26 14,24 14,18" fill="#cbd5e1" stroke="#0f172a"
+                                stroke-width="1.8" stroke-linejoin="round" />
+                            <circle cx="25" cy="24" r="6" fill="#10b981" />
+                            <polyline points="22.5,24 24.2,25.8 27.8,22.2" fill="none" stroke="#ffffff"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+
+                        <text x="115" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">2.
+                            Decision Rule</text>
+                        <text x="115" y="47" text-anchor="middle" font-size="12" fill="#475569">Select &amp; ship
+                            winners</text>
+
+                        <rect x="20" y="64" width="155" height="28" rx="6" fill="#f1f5f9" />
+                        <text x="97.5" y="82" text-anchor="middle" font-size="11.5" font-weight="600"
+                            fill="#334155">e.g., p-value &lt; α, thresholds</text>
+
+                        <!-- Mini visual bar showing threshold cutoff -->
+                        <line x1="25" y1="110" x2="170" y2="110" stroke="#e2e8f0" stroke-width="4"
+                            stroke-linecap="round" />
+                        <line x1="115" y1="110" x2="170" y2="110" stroke="#0f172a" stroke-width="4"
+                            stroke-linecap="round" />
+                        <line x1="115" y1="103" x2="115" y2="117" stroke="#ef4444" stroke-width="2" />
+                    </g>
+
+                    <!-- ========================================== -->
+                    <!-- STEP 3: Proxy Metric (Part 3)              -->
+                    <!-- ========================================== -->
+                    <g transform="translate(260, 242)" filter="url(#card-shadow)">
+                        <rect width="195" height="135" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="2" />
+
+                        <!-- Custom Vector Illustration: Speedometer / Gauge -->
+                        <g transform="translate(16, 14)">
+                            <rect x="0" y="0" width="34" height="34" rx="8" fill="#fef08a" />
+                            <path d="M8 23 A 10 10 0 1 1 26 23" fill="none" stroke="#a16207" stroke-width="2.5"
+                                stroke-linecap="round" />
+                            <line x1="17" y1="23" x2="23" y2="15" stroke="#dc2626" stroke-width="2"
+                                stroke-linecap="round" />
+                            <circle cx="17" cy="23" r="2.5" fill="#854d0e" />
+                        </g>
+
+                        <text x="115" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="#854d0e">3.
+                            Proxy Metrics</text>
+                        <text x="115" y="47" text-anchor="middle" font-size="12" fill="#a16207">Short-term
+                            signals</text>
+                        <line x1="20" y1="60" x2="175" y2="60" stroke="#fde047" stroke-width="1.5" />
+                        <text x="97.5" y="82" text-anchor="middle" font-size="12" fill="#713f12">Predict long-term
+                            goal</text>
+                        <text x="97.5" y="108" text-anchor="middle" font-size="11" font-weight="600"
+                            fill="#854d0e">(Part 3 · Sec. 4)</text>
+                    </g>
+
+                    <!-- Arrow Proxy -> Decision Rule -->
+                    <line x1="357.5" y1="242" x2="357.5" y2="205" stroke="#eab308" stroke-width="2.5"
+                        stroke-dasharray="4,3" marker-end="url(#arrow)" />
+
+                    <!-- ========================================== -->
+                    <!-- STEP 4: Cross-Validation / Debiasing       -->
+                    <!-- ========================================== -->
+                    <g transform="translate(495, 110)" filter="url(#card-shadow)">
+                        <rect width="170" height="195" rx="12" fill="#fdf2f8" stroke="#db2777" stroke-width="2" />
+
+                        <!-- Custom Vector Illustration: Balance Scale (Debiasing) -->
+                        <g transform="translate(63, 12)">
+                            <circle cx="22" cy="22" r="20" fill="#fce7f3" />
+                            <!-- Scale Pillar & Base -->
+                            <line x1="22" y1="10" x2="22" y2="32" stroke="#9d174d" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="14" y1="32" x2="30" y2="32" stroke="#9d174d" stroke-width="2"
+                                stroke-linecap="round" />
+                            <!-- Tilted/Balanced Beam -->
+                            <line x1="10" y1="15" x2="34" y2="15" stroke="#db2777" stroke-width="2"
+                                stroke-linecap="round" />
+                            <!-- Pans -->
+                            <path d="M7 22 Q10 26 13 22 Z" fill="#db2777" />
+                            <line x1="10" y1="15" x2="10" y2="22" stroke="#db2777" stroke-width="1.2" />
+                            <path d="M31 22 Q34 26 37 22 Z" fill="#db2777" />
+                            <line x1="34" y1="15" x2="34" y2="22" stroke="#db2777" stroke-width="1.2" />
+                        </g>
+
+                        <text x="85" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#9d174d">4.
+                            Debiasing</text>
+                        <text x="85" y="86" text-anchor="middle" font-size="12" font-weight="600"
+                            fill="#be185d">Cross-Validation</text>
+                        <line x1="20" y1="98" x2="150" y2="98" stroke="#fbcfe8" stroke-width="1.5" />
+                        <text x="85" y="120" text-anchor="middle" font-size="11.5" fill="#831843">Fixes the</text>
+                        <text x="85" y="138" text-anchor="middle" font-size="12.5" font-weight="700"
+                            fill="#9d174d">"Winner's Curse"</text>
+                        <text x="85" y="158" text-anchor="middle" font-size="11" fill="#831843">(Overestimated
+                            gains)</text>
+                        <text x="85" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#be185d">(Part
+                            2 · Sec. 3)</text>
+                    </g>
+
+                    <!-- Arrow Decision Rule -> Cross-Validation -->
+                    <path d="M 455 130 L 475 130 L 475 190 L 487 190" fill="none" stroke="#64748b" stroke-width="2.5"
+                        marker-end="url(#arrow)" />
+
+                    <!-- Arrow 4 -> 5 -->
+                    <line x1="665" y1="202" x2="725" y2="202" stroke="#2563eb" stroke-width="2.5"
+                        marker-end="url(#arrow-accent)" />
+
+                    <!-- ========================================== -->
+                    <!-- STEP 5: Cumulative Returns (Part 1 & 4)    -->
+                    <!-- ========================================== -->
+                    <g transform="translate(735, 110)" filter="url(#card-shadow)">
+                        <rect width="190" height="195" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
+
+                        <!-- Custom Vector Illustration: Cumulative Growth Bar & Line Chart -->
+                        <g transform="translate(73, 12)">
+                            <circle cx="22" cy="22" r="20" fill="#d1fae5" />
+                            <!-- Bars -->
+                            <rect x="10" y="24" width="5" height="8" rx="1" fill="#34d399" />
+                            <rect x="17" y="19" width="5" height="13" rx="1" fill="#10b981" />
+                            <rect x="24" y="14" width="5" height="18" rx="1" fill="#059669" />
+                            <!-- Upward Trend Arrow -->
+                            <polyline points="9,21 17,15 24,11 32,8" fill="none" stroke="#065f46" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                            <polyline points="28,8 32,8 32,12" fill="none" stroke="#065f46" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+
+                        <text x="95" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#065f46">5. True
+                            Impact</text>
+                        <text x="95" y="86" text-anchor="middle" font-size="12.5" font-weight="600"
+                            fill="#047857">Cumulative Returns</text>
+                        <line x1="20" y1="98" x2="170" y2="98" stroke="#a7f3d0" stroke-width="1.5" />
+                        <text x="95" y="122" text-anchor="middle" font-size="12" fill="#064e3b">• Unbiased value
+                            of</text>
+                        <text x="95" y="140" text-anchor="middle" font-size="12" fill="#064e3b"> shipping
+                            decisions</text>
+
+                        <!-- Badge for Netflix Validation -->
+                        <rect x="25" y="156" width="140" height="24" rx="12" fill="#d1fae5" />
+                        <text x="95" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#047857">✓
+                            Validated on Netflix</text>
+                    </g>
+                </svg>
+            </div>
         </section>
 
+        <!-- PART 1 - SLIDE 1 -->
+        <section class="slide" data-part="1" data-tag="Part 1 · Sec. 1">
+            <style>
+                .slide svg.fig {
+                    width: 100%;
+                    height: auto;
+                    display: block;
+                    margin: 12px 0 16px 0;
+                    font-family: system-ui, -apple-system, sans-serif;
+                }
+
+                .slide svg.fig rect.b {
+                    fill: #f8fafc;
+                    stroke: #94a3b8;
+                    stroke-width: 1.5;
+                }
+
+                .slide svg.fig rect.b.hl {
+                    fill: #eff6ff;
+                    stroke: #2563eb;
+                    stroke-width: 2;
+                }
+
+                .slide svg.fig rect.b.warn {
+                    fill: #fef2f2;
+                    stroke: #ef4444;
+                    stroke-width: 1.5;
+                }
+
+                .slide svg.fig rect.b.ok {
+                    fill: #ecfdf5;
+                    stroke: #10b981;
+                    stroke-width: 2;
+                }
+
+                .slide svg.fig path.ar {
+                    fill: none;
+                    stroke: #475569;
+                    stroke-width: 2;
+                    stroke-linecap: round;
+                    stroke-linejoin: round;
+                }
+
+                .slide svg.fig text {
+                    fill: #1e293b;
+                    font-size: 13px;
+                }
+
+                .slide svg.fig text.sub {
+                    fill: #64748b;
+                    font-size: 11.5px;
+                }
+
+                .slide svg.fig text.hl-txt {
+                    fill: #1d4ed8;
+                    font-weight: bold;
+                }
+            </style>
+
+            <p class="tag">Part 1 · Sec. 1 Introduction</p>
+            <h2>Decision rules map experiment results to a launch choice</h2>
+
+            <!-- SVG Diagram: 3-Step Pipeline -->
+            <svg class="fig" viewBox="0 0 700 76" role="img" xmlns="http://www.w3.org/2000/svg">
+                <!-- Box 1 -->
+                <rect class="b" x="2" y="4" width="208" height="68" rx="8" />
+                <text x="106" y="30" text-anchor="middle" font-weight="bold">1. Experiment Results</text>
+                <text x="106" y="50" text-anchor="middle" class="sub">Thousands of past A/B tests</text>
+
+                <!-- Arrow 1 -->
+                <path d="M216 38 h22 m-6 -5 l6 5 l-6 5" class="ar" />
+
+                <!-- Box 2 (Highlight) -->
+                <rect class="b hl" x="244" y="4" width="212" height="68" rx="8" />
+                <text x="350" y="30" text-anchor="middle" class="hl-txt">2. Decision Rule D</text>
+                <text x="350" y="50" text-anchor="middle" class="sub">Standard operating procedure</text>
+
+                <!-- Arrow 2 -->
+                <path d="M462 38 h22 m-6 -5 l6 5 l-6 5" class="ar" />
+
+                <!-- Box 3 -->
+                <rect class="b" x="490" y="4" width="208" height="68" rx="8" />
+                <text x="594" y="30" text-anchor="middle" font-weight="bold">3. General Launch</text>
+                <text x="594" y="50" text-anchor="middle" class="sub">Winning arm shipped to users</text>
+            </svg>
+
+            <div class="eq"
+                style="border-left: 4px solid #2563eb; background: #f8fafc; padding: 10px 14px; margin-bottom: 14px;">
+                <b>Baseline Rule (Eq. 1):</b> Launch the arm with the <b>largest raw lift</b> on 
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="#f59e0b" stroke="#d97706" stroke-width="1.5" style="vertical-align: -2px; margin-right: 2px;" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>North Star metric
+                <b><i>Y</i></b> (e.g., long-term retention or revenue).
+            </div>
+
+            <h3>Common Refinements in Practice</h3>
+            <table>
+                <tr>
+                    <th style="width: 28%;">Refinement</th>
+                    <th style="width: 36%;">Launch Condition</th>
+                    <th style="width: 36%;">Why Teams Use It</th>
+                </tr>
+                <tr>
+                    <td><b>Stat-Sig Thresholds</b></td>
+                    <td>Lift on <i>Y</i> must be <b>statistically significant</b> (≠ 0).</td>
+                    <td>Filters out noisy effects indistinguishable from zero.</td>
+                </tr>
+                <tr>
+                    <td><b>Proxy Metrics (<i>S</i>)</b></td>
+                    <td>Rely on blessed proxy <i>S</i> <b>positively correlated</b> with <i>Y</i>.</td>
+                    <td>Faster to measure &amp; higher signal-to-noise (includes surrogate indices <i>f(S)</i>).</td>
+                </tr>
+                <tr>
+                    <td><b>Guardrail Metrics</b></td>
+                    <td>Ship only if there is <b>no decline</b> in guardrail metrics.</td>
+                    <td>Protects against harm (e.g., app crashes, support contacts).</td>
+                </tr>
+            </table>
+
+            <p class="box" style="background: #eff6ff; border-color: #bfdbfe; margin-top: 14px;">
+                <b>Core Question:</b> How should organizations evaluate and choose between these (and many other)
+                decision rules?
+            </p>
+        </section>
+
+        <!-- PART 1 - SLIDE 2 -->
         <section class="slide" data-part="1" data-tag="Part 1 · Sec. 1">
             <p class="tag">Part 1 · Sec. 1 Introduction</p>
-            <h2>Proposal: evaluate rules by cumulative returns</h2>
-            <svg class="fig" viewBox="0 0 700 84" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="208" height="76" rx="6" />
-                <text x="104" y="25" text-anchor="middle" font-weight="bold">Target: Cumulative Returns</text>
-                <text x="104" y="44" text-anchor="middle">Impact on Y if all past tests</text>
-                <text x="104" y="61" text-anchor="middle">used candidate rule D</text>
-                <path d="M212 42.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="239" y="4" width="214" height="76" rx="6" />
-                <text x="346" y="25" text-anchor="middle" font-weight="bold">Difficulty: Winner’s Curse</text>
-                <text x="346" y="44" text-anchor="middle">Raw lifts overestimate true effects;</text>
-                <text x="346" y="61" text-anchor="middle">bias persists as N → ∞ (finite M)</text>
-                <path d="M457 42.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b hl" x="484" y="4" width="216" height="76" rx="6" />
-                <text x="592" y="25" text-anchor="middle" font-weight="bold">Remedy: Experiment Splitting</text>
-                <text x="592" y="44" text-anchor="middle">CV separates arm selection</text>
-                <text x="592" y="61" text-anchor="middle">data from reward evaluation data</text>
+            <h2>Proposal: Evaluate rules by cumulative returns via CV</h2>
+
+            <!-- Visual Flow: Target -> Problem -> Solution -->
+            <svg class="fig" viewBox="0 0 700 82" role="img" xmlns="http://www.w3.org/2000/svg">
+                <rect class="b" x="0" y="4" width="210" height="74" rx="6" />
+                <text x="105" y="24" text-anchor="middle" font-weight="bold">Goal: Cumulative Returns</text>
+                <text x="105" y="43" text-anchor="middle" font-size="12">Total impact on Y if rule D</text>
+                <text x="105" y="59" text-anchor="middle" font-size="12">had been used on all past tests</text>
+
+                <path d="M214 41 h24 m-6 -4 l6 4 l-6 4" class="ar" />
+
+                <rect class="b" x="243" y="4" width="214" height="74" rx="6" />
+                <text x="350" y="24" text-anchor="middle" font-weight="bold">Trap: Winner’s Curse</text>
+                <text x="350" y="43" text-anchor="middle" font-size="12">In-sample lifts inflate true gains;</text>
+                <text x="350" y="59" text-anchor="middle" font-size="12">bias stays even as N → ∞</text>
+
+                <path d="M461 41 h24 m-6 -4 l6 4 l-6 4" class="ar" />
+
+                <rect class="b hl" x="490" y="4" width="210" height="74" rx="6" />
+                <text x="595" y="24" text-anchor="middle" font-weight="bold">Fix: Experiment Splitting</text>
+                <text x="595" y="43" text-anchor="middle" font-size="12">Split users per test: 1 fold picks</text>
+                <text x="595" y="59" text-anchor="middle" font-size="12">the arm, 1 fold measures reward</text>
             </svg>
-            <div class="cols">
-                <div class="box">
-                    <h3>Difficulty: Winner’s curse</h3>
+
+            <!-- 2-Column Comparison: Problem vs Fix -->
+            <div class="cols" style="margin: 12px 0;">
+                <div class="box" style="border-top: 3px solid #ef4444;">
+                    <h3 style="margin-top: 0;">⚠️ Why Naive Evaluation Fails</h3>
                     <ul>
-                        <li>Winning arms are sometimes chosen due to noise, so true effects are smaller than raw
-                            historical lifts suggest.</li>
-                        <li>Rules exploiting spurious correlations look good historically but generalize poorly.</li>
-                        <li>Bias persists even with infinitely many experiments (finite sample size per test) and
-                            worsens at low signal-to-noise.</li>
+                        <li><b>Noise Selection:</b> Lucky spikes get picked, making raw lifts overstate true value.</li>
+                        <li><b>Overfitting:</b> Complex rules chase spurious metric correlations.</li>
+                        <li><b>Persistent Bias:</b> Because sample size per test (<i>M</i>) is finite, adding more tests
+                            (<i>N → ∞</i>) never fixes the bias.</li>
                     </ul>
                 </div>
-                <div class="box">
-                    <h3>Remedy: Cross-validation</h3>
+                <div class="box" style="border-top: 3px solid #10b981;">
+                    <h3 style="margin-top: 0;">✅ Cross-Validation Remedy</h3>
                     <ul>
-                        <li>Uses <b>experiment splitting</b> to separate data used to choose the winning arm from data
-                            used to evaluate its returns.</li>
-                        <li>Eliminates the winner’s curse, making it many times less biased than the plug-in estimator.
+                        <li><b>Decoupled Data:</b> Split each experiment's users into <i>Selection</i> vs.
+                            <i>Evaluation</i> folds.
                         </li>
-                        <li><b>Tradeoff:</b> introduces a small negative bias that is easily mitigated in practice.</li>
+                        <li><b>Unbiased Ranking:</b> Removes winner’s curse—far less biased than plug-in estimates.</li>
+                        <li><b>Minor Tradeoff:</b> Smaller split sample adds slight conservative bias (easily
+                            corrected).</li>
                     </ul>
                 </div>
             </div>
-            <h3>Related work, as positioned in the paper</h3>
+
+            <!-- Positioning Table -->
+            <h3>How This Paper Differs from Prior Literature</h3>
             <table>
                 <tr>
-                    <th>Literature stream</th>
-                    <th>Prior focus</th>
-                    <th>This paper’s perspective</th>
+                    <th style="width: 26%;">Literature Stream</th>
+                    <th style="width: 37%;">Traditional Approach</th>
+                    <th style="width: 37%;">This Paper’s Contribution</th>
                 </tr>
                 <tr>
-                    <td><b>Optimizing returns to experimentation</b></td>
-                    <td>Shows scientific conventions (e.g., <i>p</i> &lt; 0.05) fail to maximize north star metrics;
-                        debates relaxed vs. strict thresholds using superpopulation models.</td>
-                    <td>Evaluates candidate rules <b>empirically across a fixed set of past experiments</b> to convince
-                        decision-makers.</td>
+                    <td><b>Experimentation ROI</b></td>
+                    <td>Assumes theoretical superpopulation models to debate <i>p</i>-value cutoffs (e.g., <i>p</i> &lt;
+                        0.05).</td>
+                    <td>Evaluates rules <b>empirically on a fixed archive of past tests</b>—directly persuasive to
+                        leaders.</td>
                 </tr>
                 <tr>
-                    <td><b>Proxy metrics</b></td>
-                    <td>(i) Directional sign agreement &amp; sensitivity; (ii) structural estimands (covariance of true
-                        effects; surrogate index).</td>
-                    <td>Treats proxy metrics as a <b>special case of a decision rule</b> and estimates performance
-                        empirically while ensuring robustness to correlated noise.</td>
+                    <td><b>Proxy Metrics</b></td>
+                    <td>Checks directional sign agreement or structural covariance / surrogate indices.</td>
+                    <td>Treats any proxy as a <b>decision rule</b> and tests real out-of-sample reward (guarding against
+                        correlated noise).</td>
                 </tr>
             </table>
         </section>
 
-
+        <!-- PART 1 - SLIDE 3 -->
         <section class="slide" data-part="1" data-tag="Part 1 · Sec. 2">
             <p class="tag">Part 1 · Sec. 2 Framework and Notation</p>
             <h2>Setup and target quantity</h2>
-            <svg class="fig" viewBox="0 0 700 64" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="116" height="56" rx="6" /><text x="58" y="28" text-anchor="middle">N
-                    experiments</text><text x="58" y="44" text-anchor="middle">i = 1,…,N</text>
-                <path d="M119 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="146" y="4" width="116" height="56" rx="6" /><text x="204" y="36"
-                    text-anchor="middle">K<tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4"> arms k</tspan>
+
+            <!-- SVG Diagram: 5-Node Mathematical Pipeline -->
+            <svg class="fig" viewBox="0 0 700 74" role="img" xmlns="http://www.w3.org/2000/svg">
+                <!-- Node 1 -->
+                <rect class="b" x="2" y="4" width="120" height="66" rx="8" />
+                <text x="62" y="28" text-anchor="middle" font-weight="bold">N experiments</text>
+                <text x="62" y="47" text-anchor="middle" class="sub">i = 1, …, N</text>
+
+                <path d="M126 37 h14 m-4 -4 l4 4 l-4 4" class="ar" />
+
+                <!-- Node 2 -->
+                <rect class="b" x="144" y="4" width="120" height="66" rx="8" />
+                <text x="204" y="28" text-anchor="middle" font-weight="bold">K<tspan dy="3" font-size="10">i</tspan>
+                    <tspan dy="-3"> arms k</tspan>
                 </text>
-                <path d="M265 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="292" y="4" width="116" height="56" rx="6" /><text x="350" y="28"
-                    text-anchor="middle">M<tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4"> units m</tspan>
-                </text><text x="350" y="44" text-anchor="middle">J outcomes each</text>
-                <path d="M411 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b hl" x="438" y="4" width="116" height="56" rx="6" /><text x="496" y="28"
-                    text-anchor="middle">Rule D picks</text><text x="496" y="44" text-anchor="middle">an arm</text>
-                <path d="M557 32.0 h22 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="584" y="4" width="116" height="56" rx="6" /><text x="642" y="28"
-                    text-anchor="middle">Reward R<tspan dy="4" font-size="9">iD</tspan></text><text x="642" y="44"
-                    text-anchor="middle">averaged: Γ(D)</text>
+                <text x="204" y="47" text-anchor="middle" class="sub">(k=1 is control)</text>
+
+                <path d="M268 37 h14 m-4 -4 l4 4 l-4 4" class="ar" />
+
+                <!-- Node 3 -->
+                <rect class="b" x="286" y="4" width="128" height="66" rx="8" />
+                <text x="350" y="28" text-anchor="middle" font-weight="bold">M<tspan dy="3" font-size="10">i</tspan>
+                    <tspan dy="-3"> units m</tspan>
+                </text>
+                <text x="350" y="47" text-anchor="middle" class="sub">J outcomes each</text>
+
+                <path d="M418 37 h14 m-4 -4 l4 4 l-4 4" class="ar" />
+
+                <!-- Node 4 (Highlight) -->
+                <rect class="b hl" x="436" y="4" width="120" height="66" rx="8" />
+                <text x="496" y="28" text-anchor="middle" class="hl-txt">Rule D picks</text>
+                <text x="496" y="47" text-anchor="middle" class="sub">winning arm</text>
+
+                <path d="M560 37 h14 m-4 -4 l4 4 l-4 4" class="ar" />
+
+                <!-- Node 5 -->
+                <rect class="b" x="578" y="4" width="120" height="66" rx="8" />
+                <text x="638" y="28" text-anchor="middle" font-weight="bold">Reward R<tspan dy="3" font-size="10">iD
+                    </tspan></text>
+                <text x="638" y="47" text-anchor="middle" class="sub">averaged: Γ(D)</text>
             </svg>
+
+            <div class="eq"
+                style="display: flex; justify-content: space-around; align-items: center; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; margin: 12px 0;">
+                <div><b>Arm Reward:</b> &nbsp;<i>R<sub>ik</sub></i> = E[<i>ψ</i>(<i>O<sup>i</sup><sub>k1</sub></i>)]
+                </div>
+                <div style="color: #94a3b8;">|</div>
+                <div><b>Target Return:</b> &nbsp;<i>Γ(D)</i> = (1/<i>N</i>) Σ<sub><i>i</i>=1..<i>N</i></sub>
+                    <i>R<sub>i,D(O<sup>i</sup>)</sub></i></div>
+                <div style="color: #94a3b8;">|</div>
+                <div><b>Optimal Rule:</b> &nbsp;<i>D*</i> = argmax<sub><i>D</i>∈𝒟</sub> <i>Γ(D)</i></div>
+            </div>
+
             <div class="cols">
                 <div class="box">
-                    <h3>Data</h3>
+                    <h3 style="margin-top: 0;">Data &amp; Asymptotics</h3>
                     <ul>
-                        <li>N past experiments i; experiment i has K<sub>i</sub> arms k, each with M<sub>i</sub> units
-                            m.</li>
-                        <li>Outcomes O<sup>i</sup><sub>km</sub> ∈ ℝ<sup>J</sup>, independent across i,k,m; identically
-                            distributed within (i,k).</li>
-                        <li>Asymptotics: number of <b>experiments</b> N → ∞, not users per experiment (user base is
-                            finite).</li>
+                        <li><i>N</i> past tests <i>i</i>; test <i>i</i> has <i>K<sub>i</sub></i> arms <i>k</i>, each
+                            with <i>M<sub>i</sub></i> units <i>m</i>.</li>
+                        <li>Outcomes <i>O<sup>i</sup><sub>km</sub></i> ∈ ℝ<sup><i>J</i></sup>, independent across
+                            <i>i,k,m</i>; i.i.d. within <i>(i,k)</i>.</li>
+                        <li><b>Asymptotics:</b> Number of tests <b><i>N</i> → ∞</b>, while users per test
+                            <b><i>M<sub>i</sub></i> stays finite</b>.</li>
+                        <li><i>Note:</i> Weighted averages are used in practice (omitted here).</li>
                     </ul>
                 </div>
                 <div class="box">
-                    <h3>Rule and reward</h3>
+                    <h3 style="margin-top: 0;">Example Rules (Finite Set 𝒟)</h3>
                     <ul>
-                        <li>Decision rule D(O<sup>i</sup>) ∈ {1,…,K}; implicitly depends on M<sub>i</sub> (can compute
-                            standard errors, significance).</li>
-                        <li>Known reward function ψ: ℝ<sup>J</sup> → ℝ.</li>
+                        <li><b><i>D₁</i>:</b> Launch arm with the largest sample mean of one selected outcome <i>Õ</i>.
+                        </li>
+                        <li><b><i>D₂</i>:</b> Maximize sample mean of blended index <i>φ(O)</i> (proxy metrics,
+                            shrinkage).</li>
+                        <li><b><i>D₃</i>:</b> Like <i>D₂</i>, but only among arms significantly &gt; control
+                            (<i>k</i>=1) in set 𝒮(<i>O<sup>i</sup></i>); else launch arm 1.</li>
                     </ul>
                 </div>
             </div>
-            <div class="eq">R<sub>ik</sub> = E[ψ(O<sup>i</sup><sub>k1</sub>)] Γ(D) = (1/N) Σ<sub>i=1..N</sub>
-                R<sub>i,D(O<sup>i</sup>)</sub> D* = argmax<sub>D∈𝒟</sub> Γ(D)</div>
-            <p class="note">Weighted averages are used in practice; weights are omitted for exposition.</p>
-            <h3>Example rules (finite set 𝒟)</h3>
-            <ul>
-                <li><b>D₁:</b> launch arm with the largest sample mean of one selected outcome Õ.</li>
-                <li><b>D₂:</b> maximize the sample mean of φ(O), where φ: ℝ<sup>J</sup> → ℝ blends metrics (proxy
-                    metrics, shrinkage estimators).</li>
-                <li><b>D₃:</b> as D₂, but only among arms where φ is significantly greater than reference arm k=1 (set
-                    𝒮(O<sup>i</sup>)); if 𝒮 is empty, launch arm 1.</li>
-            </ul>
         </section>
 
-        <!-- PART 2 -->
+        <!-- PART 2: Slide 1/6 -->
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (naive estimator)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 1/6</p>
             <h2>Baseline: the naive plug-in estimator</h2>
 
-            <!-- SVG: Illustrating data reuse of O^i for both arm selection and reward estimation -->
-            <svg class="fig" viewBox="0 0 700 112" role="img" xmlns="http://www.w3.org/2000/svg">
-                <!-- Left node: Experiment data -->
-                <rect class="b" x="10" y="31" width="175" height="50" rx="6" />
-                <text x="97" y="52" text-anchor="middle">Experiment i data</text>
-                <text x="97" y="68" text-anchor="middle">O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5"> (K</tspan>
-                    <tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4"> arms, M</tspan>
-                    <tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4"> units)</tspan>
-                </text>
+            <!-- Enhanced Visual SVG: Double-Dipping Data Matrix & Inflated Estimate -->
+            <div style="width: 100%; max-width: 880px; margin: 0.75rem auto;">
+                <svg class="fig" viewBox="0 0 880 220" role="img" xmlns="http://www.w3.org/2000/svg"
+                    style="width: 100%; height: auto; font-family: system-ui, -apple-system, sans-serif;">
+                    <defs>
+                        <marker id="arr-s1-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+                        </marker>
+                        <marker id="arr-s1-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444" />
+                        </marker>
+                        <filter id="card-shadow-s1" x="-5%" y="-5%" width="110%" height="110%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+                        </filter>
+                    </defs>
 
-                <!-- Upper branch: Decision rule -->
-                <path d="M185 46 H225 V26 H258 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="262" y="4" width="195" height="44" rx="6" />
-                <text x="359" y="23" text-anchor="middle">1. Select winning arm</text>
-                <text x="359" y="39" text-anchor="middle">D(O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5">) = k</tspan>
-                </text>
+                    <!-- Background Warning Frame for "Double-Dipping" -->
+                    <rect x="245" y="6" width="375" height="208" rx="14" fill="#fff1f2" stroke="#fda4af"
+                        stroke-dasharray="5,5" stroke-width="1.5" />
+                    <text x="432.5" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#be123c"
+                        letter-spacing="0.8">⚠ SAME DATA USED TWICE (DOUBLE-DIPPING)</text>
 
-                <!-- Lower branch: Direct outcome reuse -->
-                <path d="M185 66 H225 V86 H258 m-6 -4 l6 4 l-6 4" class="ar" />
-                <rect class="b" x="262" y="64" width="195" height="44" rx="6" />
-                <text x="359" y="83" text-anchor="middle">2. Reuse outcomes</text>
-                <text x="359" y="99" text-anchor="middle">ψ(O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5" font-size="9">km</tspan>
-                    <tspan dy="-5">)</tspan>
-                </text>
+                    <!-- ========================================== -->
+                    <!-- LEFT: Experiment Data Matrix (O^i)         -->
+                    <!-- ========================================== -->
+                    <g transform="translate(15, 22)" filter="url(#card-shadow-s1)">
+                        <rect width="195" height="176" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+                        <text x="97.5" y="26" text-anchor="middle" font-size="14" font-weight="800"
+                            fill="#1e3a8a">Experiment Data (O<tspan dy="-4" font-size="9.5">i</tspan>
+                            <tspan dy="4">)</tspan>
+                        </text>
+                        <text x="97.5" y="43" text-anchor="middle" font-size="11.5" fill="#1d4ed8">K<tspan dy="3"
+                                font-size="8.5">i</tspan>
+                            <tspan dy="-3"> arms &times; M</tspan>
+                            <tspan dy="3" font-size="8.5">i</tspan>
+                            <tspan dy="-3"> units</tspan>
+                        </text>
 
-                <!-- Converging arrows to right node -->
-                <path d="M457 26 H485 V48 H505" class="ar" />
-                <path d="M457 86 H485 V64 H505" class="ar" />
-                <path d="M485 56 H508 m-6 -4 l6 4 l-6 4" class="ar" />
+                        <!-- Visual Data Table Matrix -->
+                        <g transform="translate(22, 54)">
+                            <rect width="151" height="84" rx="6" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" />
+                            <!-- Column Headers -->
+                            <text x="26" y="15" text-anchor="middle" font-size="9.5" font-weight="700"
+                                fill="#64748b">Arm 1</text>
+                            <text x="75" y="15" text-anchor="middle" font-size="9.5" font-weight="700"
+                                fill="#64748b">Arm 2</text>
+                            <text x="124" y="15" text-anchor="middle" font-size="9.5" font-weight="800"
+                                fill="#2563eb">Arm k*</text>
+                            <line x1="6" y1="21" x2="145" y2="21" stroke="#e2e8f0" stroke-width="1" />
 
-                <!-- Right node: Naive plug-in output -->
-                <rect class="b hl" x="512" y="26" width="178" height="60" rx="6" />
-                <text x="601" y="48" text-anchor="middle">R̂<tspan dy="-5" font-size="9">naive</tspan>
-                    <tspan dy="5" font-size="9">i</tspan>
-                    <tspan dy="-5">(D)</tspan>
-                </text>
-                <text x="601" y="66" text-anchor="middle">Same O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5"> reused</tspan>
-                </text>
-                <text x="601" y="80" text-anchor="middle">→ Winner’s curse</text>
-            </svg>
+                            <!-- Matrix Cells (Highlighted Winning Column k*) -->
+                            <rect x="8" y="27" width="36" height="12" rx="2" fill="#e2e8f0" />
+                            <rect x="57" y="27" width="36" height="12" rx="2" fill="#e2e8f0" />
+                            <rect x="106" y="27" width="36" height="12" rx="2" fill="#93c5fd" stroke="#2563eb"
+                                stroke-width="1" />
+
+                            <rect x="8" y="44" width="36" height="12" rx="2" fill="#e2e8f0" />
+                            <rect x="57" y="44" width="36" height="12" rx="2" fill="#e2e8f0" />
+                            <rect x="106" y="44" width="36" height="12" rx="2" fill="#93c5fd" stroke="#2563eb"
+                                stroke-width="1" />
+
+                            <rect x="8" y="61" width="36" height="12" rx="2" fill="#e2e8f0" />
+                            <rect x="57" y="61" width="36" height="12" rx="2" fill="#e2e8f0" />
+                            <rect x="106" y="61" width="36" height="12" rx="2" fill="#93c5fd" stroke="#2563eb"
+                                stroke-width="1" />
+                        </g>
+
+                        <text x="97.5" y="158" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">100%
+                            of observations</text>
+                    </g>
+
+                    <!-- Branching Arrows from Data Matrix -->
+                    <path d="M 210 85 L 232 85 L 232 68 L 260 68" fill="none" stroke="#3b82f6" stroke-width="2.2"
+                        marker-end="url(#arr-s1-blue)" />
+                    <path d="M 210 135 L 232 135 L 232 158 L 260 158" fill="none" stroke="#ef4444" stroke-width="2.2"
+                        marker-end="url(#arr-s1-red)" />
+
+                    <!-- ========================================== -->
+                    <!-- TOP MIDDLE: 1. Pick Winner                 -->
+                    <!-- ========================================== -->
+                    <g transform="translate(268, 34)" filter="url(#card-shadow-s1)">
+                        <rect width="330" height="76" rx="10" fill="#ffffff" stroke="#f59e0b" stroke-width="2" />
+
+                        <!-- Custom Vector Icon: Bar Chart with Crown/Star -->
+                        <g transform="translate(14, 14)">
+                            <rect width="48" height="48" rx="9" fill="#fef3c7" />
+                            <rect x="9" y="25" width="7" height="14" rx="1.5" fill="#cbd5e1" />
+                            <rect x="20" y="19" width="7" height="20" rx="1.5" fill="#cbd5e1" />
+                            <rect x="31" y="9" width="7" height="30" rx="1.5" fill="#f59e0b" />
+                            <line x1="6" y1="39" x2="42" y2="39" stroke="#92400e" stroke-width="1.5" />
+                        </g>
+
+                        <text x="74" y="30" font-size="13.5" font-weight="800" fill="#92400e">1. Selection: Pick
+                            Winner</text>
+                        <text x="74" y="49" font-size="12" fill="#334155">Apply rule <tspan font-weight="700"
+                                fill="#b45309">D(O<tspan dy="-3" font-size="8.5">i</tspan>
+                                <tspan dy="3">) = k*</tspan>
+                            </tspan> (highest observed mean)</text>
+                        <text x="74" y="65" font-size="11" fill="#64748b">Uses all M<tspan dy="2" font-size="8">i
+                            </tspan>
+                            <tspan dy="-2"> rows to find max arm</tspan>
+                        </text>
+                    </g>
+
+                    <!-- ========================================== -->
+                    <!-- BOTTOM MIDDLE: 2. Evaluate on Same Data    -->
+                    <!-- ========================================== -->
+                    <g transform="translate(268, 122)" filter="url(#card-shadow-s1)">
+                        <rect width="330" height="76" rx="10" fill="#ffffff" stroke="#ef4444" stroke-width="2" />
+
+                        <!-- Custom Vector Icon: Calculator / Sum over Same Column -->
+                        <g transform="translate(14, 14)">
+                            <rect width="48" height="48" rx="9" fill="#fee2e2" />
+                            <rect x="10" y="10" width="8" height="28" rx="1.5" fill="#fecaca" />
+                            <rect x="20" y="10" width="8" height="28" rx="1.5" fill="#fecaca" />
+                            <rect x="30" y="10" width="8" height="28" rx="1.5" fill="#ef4444" />
+                            <circle cx="34" cy="24" r="3" fill="#ffffff" />
+                        </g>
+
+                        <text x="74" y="30" font-size="13.5" font-weight="800" fill="#991b1b">2. Evaluation: Reuse Same
+                            O<tspan dy="-4" font-size="9">i</tspan></text>
+                        <text x="74" y="49" font-size="12" fill="#334155">Average <tspan font-weight="700"
+                                fill="#dc2626">&psi;(O<tspan dy="-3" font-size="8.5">i</tspan>
+                                <tspan dy="3" font-size="8.5">k*m</tspan>
+                                <tspan dy="-3">)</tspan>
+                            </tspan> on the exact same units</text>
+                        <text x="74" y="65" font-size="11" font-weight="600" fill="#dc2626">Positive noise gets
+                            locked in!</text>
+                    </g>
+
+                    <!-- Converging Arrows to Output -->
+                    <path d="M 598 72 L 625 72 L 625 110 L 652 110" fill="none" stroke="#64748b" stroke-width="2" />
+                    <path d="M 598 160 L 625 160 L 625 110 L 652 110" fill="none" stroke="#ef4444" stroke-width="2.2"
+                        marker-end="url(#arr-s1-red)" />
+
+                    <!-- ========================================== -->
+                    <!-- RIGHT: Inflated Estimate Visual            -->
+                    <!-- ========================================== -->
+                    <g transform="translate(660, 22)" filter="url(#card-shadow-s1)">
+                        <rect width="205" height="176" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="2.2" />
+                        <text x="102.5" y="28" text-anchor="middle" font-size="15" font-weight="800"
+                            fill="#991b1b">R&#770;<tspan dy="-5" font-size="10">naive</tspan>
+                            <tspan dy="5" font-size="10">i</tspan>
+                            <tspan dy="-5">(D)</tspan>
+                        </text>
+
+                        <!-- Visual Comparison Chart: Inflated Bar vs True Dashed Line -->
+                        <g transform="translate(32, 42)">
+                            <rect width="140" height="82" rx="8" fill="#ffffff" stroke="#fecaca" stroke-width="1.5" />
+                            <!-- Inflated Bar -->
+                            <rect x="48" y="14" width="44" height="58" rx="4" fill="#f87171" />
+                            <text x="70" y="34" text-anchor="middle" font-size="10" font-weight="800"
+                                fill="#ffffff">+Bias</text>
+                            <!-- True Reward Dashed Threshold -->
+                            <line x1="14" y1="46" x2="126" y2="46" stroke="#1e3a8a" stroke-width="2"
+                                stroke-dasharray="4,3" />
+                            <text x="70" y="62" text-anchor="middle" font-size="9.5" font-weight="700"
+                                fill="#1e3a8a">True R<tspan dy="2" font-size="7.5">i,k*</tspan></text>
+                        </g>
+
+                        <text x="102.5" y="146" text-anchor="middle" font-size="12" font-weight="800"
+                            fill="#dc2626">Upwardly Biased</text>
+                        <text x="102.5" y="163" text-anchor="middle" font-size="11" fill="#7f1d1d">Overestimates true
+                            gains</text>
+                    </g>
+                </svg>
+            </div>
 
             <!-- Equation (2) -->
-            <div class="eq">R̂<sup>naive</sup><sub>i</sub>(D) = (1/M<sub>i</sub>) Σ<sub>m=1..M<sub>i</sub></sub>
-                Σ<sub>k=1..K<sub>i</sub></sub> 1(D(O<sup>i</sup>) = k) ψ(O<sup>i</sup><sub>km</sub>) (2)</div>
+            <div class="eq"
+                style="background:#f8fafc; border-left:4px solid #3b82f6; padding:10px 14px; font-size:1.05rem;">
+                <b>R&#770;<sup>naive</sup><sub>i</sub>(D)</b> = (1 / M<sub>i</sub>) &Sigma;<sub>m=1..M<sub>i</sub></sub>
+                &Sigma;<sub>k=1..K<sub>i</sub></sub> <b>1(D(O<sup>i</sup>) = k)</b> &middot;
+                &psi;(O<sup>i</sup><sub>km</sub>) <span style="float:right; color:#64748b; font-size:0.9rem;">(Eq.
+                    2)</span>
+            </div>
 
-            <!-- Visual 3-card breakdown of Equation (2) components -->
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px">
-                <div class="box">
-                    <h3>Target Estimand</h3>
-                    <p style="margin:4px 0;font-size:.95rem"><b>R<sub>i,D(O<sup>i</sup>)</sub></b>: mean reward of the
-                        arm chosen by rule D.</p>
+            <!-- Visual 3-card breakdown -->
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:12px;">
+                <div class="box" style="border-top:3px solid #3b82f6;">
+                    <h3 style="color:#1e3a8a; font-size:1.05rem; margin-bottom:6px;">1. Target Estimand</h3>
+                    <p style="margin:0; font-size:0.95rem; line-height:1.45;"><b>R<sub>i,D(O<sup>i</sup>)</sub></b>: The
+                        true mean reward of whichever arm rule <i>D</i> selects.</p>
                 </div>
-                <div class="box">
-                    <h3>Selection Filter</h3>
-                    <p style="margin:4px 0;font-size:.95rem"><b>1(D(O<sup>i</sup>) = k)</b>: keeps only units belonging
-                        to the selected arm.</p>
+                <div class="box" style="border-top:3px solid #f59e0b;">
+                    <h3 style="color:#92400e; font-size:1.05rem; margin-bottom:6px;">2. Selection Filter</h3>
+                    <p style="margin:0; font-size:0.95rem; line-height:1.45;"><b>1(D(O<sup>i</sup>) = k)</b>: Keeps only
+                        observations belonging to the chosen winning arm.</p>
                 </div>
-                <div class="box">
-                    <h3>Sample Average</h3>
-                    <p style="margin:4px 0;font-size:.95rem"><b>(1/M<sub>i</sub>) Σ ψ(O<sup>i</sup><sub>km</sub>)</b>:
-                        averages known reward ψ over M<sub>i</sub> units of O<sup>i</sup>.</p>
+                <div class="box" style="border-top:3px solid #ef4444;">
+                    <h3 style="color:#991b1b; font-size:1.05rem; margin-bottom:6px;">3. Sample Average</h3>
+                    <p style="margin:0; font-size:0.95rem; line-height:1.45;"><b>(1/M<sub>i</sub>) &Sigma;
+                            &psi;(O<sup>i</sup><sub>km</sub>)</b>: Averages outcomes using the <i>same</i> M<sub>i</sub>
+                        units that picked the winner.</p>
                 </div>
             </div>
         </section>
 
+        <!-- PART 2: Slide 2/6 -->
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (winner’s curse)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 2/6</p>
             <h2>The winner’s curse: vanishing in M, not in N</h2>
 
-            <!-- SVG: Conditional vs unconditional expectation gap -->
-            <svg class="fig" viewBox="0 0 700 72" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="215" height="64" rx="6" />
-                <text x="107" y="25" text-anchor="middle">Arm k chosen due to noise</text>
-                <text x="107" y="42" text-anchor="middle">(event D(O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5">) = k)</tspan>
-                </text>
-                <text x="107" y="58" text-anchor="middle">Raw lift &gt; true effect</text>
+            <!-- Enhanced Visual SVG: Statistical Mechanism of Winner's Curse -->
+            <div style="width: 100%; max-width: 880px; margin: 0.75rem auto;">
+                <svg class="fig" viewBox="0 0 880 195" role="img" xmlns="http://www.w3.org/2000/svg"
+                    style="width: 100%; height: auto; font-family: system-ui, -apple-system, sans-serif;">
+                    <defs>
+                        <marker id="arr-s2-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                        </marker>
+                        <marker id="arr-s2-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+                        </marker>
+                        <filter id="card-shadow-s2" x="-5%" y="-5%" width="110%" height="110%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+                        </filter>
+                    </defs>
 
-                <path d="M218 36 h22 m-6 -4 l6 4 l-6 4" class="ar" />
+                    <!-- ========================================== -->
+                    <!-- STEP 1: Noise Spike Selection              -->
+                    <!-- ========================================== -->
+                    <g transform="translate(12, 12)" filter="url(#card-shadow-s2)">
+                        <rect width="260" height="170" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" />
+                        <text x="130" y="26" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">1.
+                            Selected by Noise</text>
+                        <text x="130" y="43" text-anchor="middle" font-size="11.5" fill="#b45309">Winner rides lucky
+                            upper tail</text>
 
-                <rect class="b hl" x="244" y="4" width="230" height="64" rx="6" />
-                <text x="359" y="25" text-anchor="middle">Conditional ≠ Unconditional</text>
-                <text x="359" y="43" text-anchor="middle">E[ψ(O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5" font-size="9">k1</tspan>
-                    <tspan dy="-5">) | D(O</tspan>
-                    <tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5">)=k] ≠ R</tspan>
-                    <tspan dy="4" font-size="9">ik</tspan>
-                </text>
-                <text x="359" y="59" text-anchor="middle">Weighted by Pr(D(O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5">) = k)</tspan>
-                </text>
+                        <!-- Graph Box -->
+                        <rect x="20" y="54" width="220" height="82" rx="8" fill="#ffffff" stroke="#fde68a"
+                            stroke-width="1.5" />
+                        <!-- Shaded Upper Tail -->
+                        <path d="M 152 84 Q 174 122 222 122 L 152 122 Z" fill="#f59e0b" fill-opacity="0.45" />
+                        <!-- Bell Curve -->
+                        <path d="M 38 122 Q 86 122 108 84 T 130 66 T 152 84 Q 174 122 222 122" fill="none"
+                            stroke="#d97706" stroke-width="2.2" />
+                        <!-- Mean Line -->
+                        <line x1="130" y1="62" x2="130" y2="124" stroke="#64748b" stroke-width="1.2"
+                            stroke-dasharray="3,2" />
+                        <text x="130" y="133" text-anchor="middle" font-size="9" font-weight="600" fill="#64748b">True
+                            Mean</text>
+                        <!-- Winner Marker -->
+                        <circle cx="176" cy="108" r="4.5" fill="#dc2626" />
+                        <text x="195" y="96" text-anchor="middle" font-size="9.5" font-weight="800"
+                            fill="#dc2626">Winner k*</text>
 
-                <path d="M477 36 h22 m-6 -4 l6 4 l-6 4" class="ar" />
+                        <text x="130" y="156" text-anchor="middle" font-size="11.5" font-weight="700"
+                            fill="#92400e">Conditioning on D(O<tspan dy="-3" font-size="8.5">i</tspan>
+                            <tspan dy="3">)=k skews noise &gt; 0</tspan>
+                        </text>
+                    </g>
 
-                <rect class="b" x="503" y="4" width="197" height="64" rx="6" />
-                <text x="601" y="25" text-anchor="middle">Persistent Bias (Eq. 3)</text>
-                <text x="601" y="42" text-anchor="middle">Estimates the</text>
-                <text x="601" y="58" text-anchor="middle">wrong estimand</text>
-            </svg>
+                    <!-- Arrow 1 -> 2 -->
+                    <line x1="272" y1="97" x2="302" y2="97" stroke="#d97706" stroke-width="2.5"
+                        marker-end="url(#arr-s2-amber)" />
+
+                    <!-- ========================================== -->
+                    <!-- STEP 2: Positive Bias Gap                  -->
+                    <!-- ========================================== -->
+                    <g transform="translate(310, 12)" filter="url(#card-shadow-s2)">
+                        <rect width="260" height="170" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="2" />
+                        <text x="130" y="26" text-anchor="middle" font-size="13.5" font-weight="800" fill="#991b1b">2.
+                            Conditional &gt; True Mean</text>
+                        <text x="130" y="43" text-anchor="middle" font-size="11.5" fill="#b91c1c">Systematic upward
+                            distortion</text>
+
+                        <!-- Number Line Graph Box -->
+                        <rect x="20" y="54" width="220" height="82" rx="8" fill="#ffffff" stroke="#fecaca"
+                            stroke-width="1.5" />
+                        <line x1="36" y1="100" x2="224" y2="100" stroke="#cbd5e1" stroke-width="3"
+                            stroke-linecap="round" />
+
+                        <!-- True Mean Point (Blue) -->
+                        <circle cx="74" cy="100" r="6.5" fill="#2563eb" />
+                        <text x="74" y="82" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">R<tspan
+                                dy="2" font-size="8.5">ik</tspan></text>
+                        <text x="74" y="120" text-anchor="middle" font-size="9.5" fill="#1d4ed8">True Value</text>
+
+                        <!-- Conditional Mean Point (Red) -->
+                        <circle cx="186" cy="100" r="6.5" fill="#dc2626" />
+                        <text x="186" y="82" text-anchor="middle" font-size="10.5" font-weight="800"
+                            fill="#991b1b">E[&psi;|D=k]</text>
+                        <text x="186" y="120" text-anchor="middle" font-size="9.5" fill="#dc2626">Naive Est.</text>
+
+                        <!-- Bias Bracket / Arrow -->
+                        <line x1="84" y1="100" x2="174" y2="100" stroke="#dc2626" stroke-width="2.2"
+                            stroke-dasharray="4,2" marker-end="url(#arr-s2-red)" />
+                        <rect x="103" y="68" width="54" height="16" rx="4" fill="#fee2e2" />
+                        <text x="130" y="79" text-anchor="middle" font-size="9.5" font-weight="800"
+                            fill="#dc2626">+Bias</text>
+
+                        <text x="130" y="156" text-anchor="middle" font-size="11.5" font-weight="700"
+                            fill="#991b1b">Strict positive gap for finite M<tspan dy="2" font-size="8.5">i</tspan>
+                        </text>
+                    </g>
+
+                    <!-- Arrow 2 -> 3 -->
+                    <line x1="570" y1="97" x2="600" y2="97" stroke="#dc2626" stroke-width="2.5"
+                        marker-end="url(#arr-s2-red)" />
+
+                    <!-- ========================================== -->
+                    <!-- STEP 3: Asymptotic Trap (N -> inf)         -->
+                    <!-- ========================================== -->
+                    <g transform="translate(608, 12)" filter="url(#card-shadow-s2)">
+                        <rect width="260" height="170" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2" />
+                        <text x="130" y="26" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">3.
+                            As N &rarr; &infin; (M fixed)</text>
+                        <text x="130" y="43" text-anchor="middle" font-size="11.5" fill="#475569">More experiments
+                            &ne; less bias</text>
+
+                        <!-- Narrow Spike Graph Box -->
+                        <rect x="20" y="54" width="220" height="82" rx="8" fill="#ffffff" stroke="#cbd5e1"
+                            stroke-width="1.5" />
+                        <line x1="34" y1="120" x2="226" y2="120" stroke="#94a3b8" stroke-width="1.5" />
+
+                        <!-- True Target Dashed Line -->
+                        <line x1="78" y1="62" x2="78" y2="120" stroke="#2563eb" stroke-width="2"
+                            stroke-dasharray="4,3" />
+                        <text x="78" y="132" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2563eb">True
+                            Target</text>
+
+                        <!-- Tight Tall Spike Centered at Wrong Value -->
+                        <path d="M 136 120 Q 154 120 162 64 Q 170 120 188 120 Z" fill="#ef4444" fill-opacity="0.35"
+                            stroke="#dc2626" stroke-width="2" />
+                        <line x1="162" y1="64" x2="162" y2="120" stroke="#991b1b" stroke-width="1.5" />
+                        <text x="162" y="132" text-anchor="middle" font-size="9.5" font-weight="800"
+                            fill="#dc2626">Narrow CI</text>
+
+                        <!-- Error Gap Indicator -->
+                        <line x1="80" y1="76" x2="158" y2="76" stroke="#dc2626" stroke-width="1.5"
+                            stroke-dasharray="2,2" />
+                        <text x="119" y="72" text-anchor="middle" font-size="9" font-weight="700" fill="#dc2626">Locked
+                            Error</text>
+
+                        <text x="130" y="156" text-anchor="middle" font-size="11.5" font-weight="800"
+                            fill="#dc2626">Precisely wrong confidence interval</text>
+                    </g>
+                </svg>
+            </div>
 
             <!-- Equation (3) -->
-            <div class="eq">E[R̂<sup>naive</sup><sub>i</sub>] − R<sub>i,D(O<sup>i</sup>)</sub> =
-                Σ<sub>k=1..K<sub>i</sub></sub> Pr(D(O<sup>i</sup>) = k) · ( E[ψ(O<sup>i</sup><sub>k1</sub>) |
-                D(O<sup>i</sup>) = k] − R<sub>ik</sub> ) (3)</div>
+            <div class="eq"
+                style="background:#fef2f2; border-left:4px solid #ef4444; padding:10px 14px; font-size:1.02rem;">
+                <b>Bias</b> = E[R&#770;<sup>naive</sup><sub>i</sub>] &minus; R<sub>i,D(O<sup>i</sup>)</sub> =
+                &Sigma;<sub>k=1..K<sub>i</sub></sub> Pr(D(O<sup>i</sup>) = k) &middot; (
+                E[&psi;(O<sup>i</sup><sub>k1</sub>) | D(O<sup>i</sup>) = k] &minus; R<sub>ik</sub> ) <span
+                    style="float:right; color:#991b1b; font-size:0.9rem;">(Eq. 3)</span>
+            </div>
 
-            <!-- Structured comparison table for M, N, and SNR -->
-            <table>
+            <!-- Structured comparison table -->
+            <table style="margin-top:12px;">
                 <thead>
                     <tr>
                         <th style="width:28%">Regime / Condition</th>
-                        <th style="width:36%">Effect on Naive Bias (Eq. 3)</th>
-                        <th style="width:36%">Paper Finding (Sec. 1, 3 &amp; 4.3)</th>
+                        <th style="width:32%">Effect on Naive Bias</th>
+                        <th style="width:40%">Practical Implication (Sec. 1, 3 &amp; 4.3)</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td><b>Units per experiment M grows</b><br><span class="note">(M → ∞)</span></td>
-                        <td><b>Vanishes</b> (bias → 0)</td>
-                        <td>Unrealistic regime because firms have a finite user base allocated across parallel
-                            experiments.</td>
+                        <td><b>Units per experiment M grows</b><br><span class="note">(M &rarr; &infin;)</span></td>
+                        <td><span style="color:#15803d; font-weight:bold;">&#10003; Vanishes (Bias &rarr; 0)</span></td>
+                        <td>Unrealistic in practice: platforms have a fixed user pool split across many concurrent
+                            tests.</td>
                     </tr>
                     <tr>
-                        <td><b>Number of experiments N grows</b><br><span class="note">(N → ∞, M fixed)</span></td>
-                        <td><b>Does NOT vanish</b> (persists)</td>
-                        <td>Yields more precise estimates of the wrong estimand; exaggerates bias (Fig. 4).</td>
-                    </tr>
-                    <tr>
-                        <td><b>Low signal-to-noise ratio</b><br><span class="note">(small true effects vs. noise)</span>
+                        <td><b>Number of experiments N grows</b><br><span class="note">(N &rarr; &infin;, M
+                                fixed)</span></td>
+                        <td><span style="color:#dc2626; font-weight:bold;">&#10007; Does NOT vanish</span></td>
+                        <td>More experiments yield tighter confidence intervals around the <b>wrong number</b> (Fig. 4).
                         </td>
-                        <td><b>Exacerbated</b> (worse bias)</td>
-                        <td>Winning arms are more often selected due to noise; rules exploiting spurious correlations
-                            look good historically.</td>
+                    </tr>
+                    <tr>
+                        <td><b>Low signal-to-noise ratio</b><br><span class="note">(Small true effects vs. noise)</span>
+                        </td>
+                        <td><span style="color:#b45309; font-weight:bold;">&#9888; Exacerbated (Worse)</span></td>
+                        <td>Winners are driven mostly by noise; complex rules overfit spurious correlations.</td>
                     </tr>
                 </tbody>
             </table>
         </section>
 
+        <!-- PART 2: Slide 3/6 -->
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (CV algorithm)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 3/6</p>
             <h2>Cross-validation by experiment splitting</h2>
 
-            <!-- SVG diagram showing experiment splitting into P_i folds and data separation -->
-            <svg class="fig" viewBox="0 0 700 138" role="img" xmlns="http://www.w3.org/2000/svg">
-                <!-- Fold boxes -->
-                <rect class="b" x="20" y="6" width="124" height="38" rx="5" />
-                <text x="82" y="30" text-anchor="middle">fold 1</text>
+            <!-- Enhanced Visual SVG Diagram -->
+            <div style="width: 100%; max-width: 880px; margin: 0.75rem auto;">
+                <svg class="fig" viewBox="0 0 880 265" role="img" xmlns="http://www.w3.org/2000/svg"
+                    style="width: 100%; height: auto; font-family: system-ui, -apple-system, sans-serif;">
+                    <defs>
+                        <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+                        </marker>
+                        <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+                        </marker>
+                        <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                        </marker>
+                        <filter id="card-shadow-s3" x="-5%" y="-5%" width="110%" height="110%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+                        </filter>
+                    </defs>
 
-                <rect class="b" x="154" y="6" width="124" height="38" rx="5" />
-                <text x="216" y="30" text-anchor="middle">…</text>
+                    <!-- ========================================== -->
+                    <!-- LEFT: Experiment Units Pool                -->
+                    <!-- ========================================== -->
+                    <g transform="translate(15, 38)" filter="url(#card-shadow-s3)">
+                        <rect width="165" height="185" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />
+                        <text x="82.5" y="28" text-anchor="middle" font-size="13.5" font-weight="700"
+                            fill="#1e293b">Experiment i</text>
+                        <text x="82.5" y="45" text-anchor="middle" font-size="11.5" fill="#64748b">All Experimental
+                            Units</text>
 
-                <rect class="b hl" x="288" y="6" width="124" height="38" rx="5" />
-                <text x="350" y="30" text-anchor="middle">fold p (M<tspan dy="4" font-size="9">ip</tspan>
-                    <tspan dy="-4"> units)</tspan>
-                </text>
+                        <!-- Visual Cluster of Dots (Users/Units) -->
+                        <rect x="20" y="58" width="125" height="78" rx="8" fill="#ffffff" stroke="#e2e8f0"
+                            stroke-width="1.5" />
+                        <!-- Blue & Green dots representing mixed users before splitting -->
+                        <circle cx="38" cy="76" r="4.5" fill="#3b82f6" />
+                        <circle cx="58" cy="72" r="4.5" fill="#16a34a" />
+                        <circle cx="78" cy="80" r="4.5" fill="#3b82f6" />
+                        <circle cx="98" cy="74" r="4.5" fill="#3b82f6" />
+                        <circle cx="122" cy="78" r="4.5" fill="#16a34a" />
 
-                <rect class="b" x="422" y="6" width="124" height="38" rx="5" />
-                <text x="484" y="30" text-anchor="middle">…</text>
+                        <circle cx="44" cy="96" r="4.5" fill="#16a34a" />
+                        <circle cx="66" cy="98" r="4.5" fill="#3b82f6" />
+                        <circle cx="88" cy="94" r="4.5" fill="#16a34a" />
+                        <circle cx="112" cy="98" r="4.5" fill="#3b82f6" />
+                        <circle cx="130" cy="94" r="4.5" fill="#3b82f6" />
 
-                <rect class="b" x="556" y="6" width="124" height="38" rx="5" />
-                <text x="618" y="30" text-anchor="middle">fold P<tspan dy="4" font-size="9">i</tspan></text>
+                        <circle cx="36" cy="116" r="4.5" fill="#3b82f6" />
+                        <circle cx="58" cy="118" r="4.5" fill="#3b82f6" />
+                        <circle cx="80" cy="115" r="4.5" fill="#16a34a" />
+                        <circle cx="104" cy="118" r="4.5" fill="#3b82f6" />
+                        <circle cx="125" cy="116" r="4.5" fill="#3b82f6" />
 
-                <!-- Bracket/Split mapping below folds -->
-                <rect class="b" x="20" y="62" width="380" height="68" rx="6" />
-                <text x="210" y="84" text-anchor="middle" font-weight="bold">Selection Data: O<tspan dy="-5"
-                        font-size="9">i</tspan>
-                    <tspan dy="5" font-size="9">−p</tspan> (all folds except p)
-                </text>
-                <text x="210" y="104" text-anchor="middle">Apply decision rule D(O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5" font-size="9">−p</tspan>) to pick winning arm
-                </text>
-                <text x="210" y="122" text-anchor="middle" fill="var(--mute)">Separated from evaluation data</text>
+                        <text x="82.5" y="156" text-anchor="middle" font-size="11.5" font-weight="600"
+                            fill="#334155">Randomly Partition</text>
+                        <text x="82.5" y="172" text-anchor="middle" font-size="11" fill="#64748b">into P<tspan dy="3"
+                                font-size="8.5">i</tspan>
+                            <tspan dy="-3"> equal folds</tspan>
+                        </text>
+                    </g>
 
-                <path d="M404 96 h24 m-6 -4 l6 4 l-6 4" class="ar" />
+                    <!-- Arrow Pool -> Folds -->
+                    <line x1="180" y1="130" x2="215" y2="130" stroke="#475569" stroke-width="2.5"
+                        marker-end="url(#arr-slate)" />
 
-                <rect class="b hl" x="434" y="62" width="246" height="68" rx="6" />
-                <text x="557" y="84" text-anchor="middle" font-weight="bold">Evaluation Data: fold p</text>
-                <text x="557" y="104" text-anchor="middle">Estimate reward R̂<tspan dy="-5" font-size="9">CV</tspan>
-                    <tspan dy="5" font-size="9">ip</tspan> of chosen arm
-                </text>
-                <text x="557" y="122" text-anchor="middle" fill="var(--mute)">Eliminates winner’s curse</text>
-            </svg>
+                    <!-- ========================================== -->
+                    <!-- MIDDLE: Partitioned Folds Stack            -->
+                    <!-- ========================================== -->
+                    <g transform="translate(225, 14)">
+                        <text x="72" y="12" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569"
+                            letter-spacing="0.5">P<tspan dy="3" font-size="8.5">i</tspan>
+                            <tspan dy="-3"> DATA FOLDS</tspan>
+                        </text>
 
-            <div class="cols">
-                <div class="box">
-                    <h3>Algorithm</h3>
-                    <ul>
-                        <li>Randomly split the units in experiment i into P<sub>i</sub> folds.</li>
-                        <li>For i = 1,…,N and p = 1,…,P<sub>i</sub>: apply D(O<sup>i</sup><sub>−p</sub>) to select a
-                            winning arm, then estimate the reward of D(O<sup>i</sup><sub>−p</sub>) on the p-th fold.
+                        <!-- Fold 1 (Blue) -->
+                        <g transform="translate(0, 22)" filter="url(#card-shadow-s3)">
+                            <rect width="144" height="36" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" />
+                            <circle cx="18" cy="18" r="4" fill="#3b82f6" />
+                            <text x="76" y="23" text-anchor="middle" font-size="12.5" font-weight="700"
+                                fill="#1e3a8a">Fold 1</text>
+                        </g>
+
+                        <!-- Fold ... (Blue) -->
+                        <g transform="translate(0, 66)">
+                            <rect width="144" height="28" rx="6" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5"
+                                stroke-dasharray="4,3" />
+                            <text x="72" y="19" text-anchor="middle" font-size="14" font-weight="700"
+                                fill="#3b82f6">&bull; &bull; &bull;</text>
+                        </g>
+
+                        <!-- Fold p (Green - Held Out) -->
+                        <g transform="translate(0, 102)" filter="url(#card-shadow-s3)">
+                            <rect width="144" height="48" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.5" />
+                            <circle cx="18" cy="24" r="4.5" fill="#16a34a" />
+                            <text x="80" y="21" text-anchor="middle" font-size="13" font-weight="800"
+                                fill="#15803d">Fold p (Held-out)</text>
+                            <text x="80" y="38" text-anchor="middle" font-size="11" font-weight="600" fill="#166534">M
+                                <tspan dy="3" font-size="8.5">ip</tspan>
+                                <tspan dy="-3"> units</tspan>
+                            </text>
+                        </g>
+
+                        <!-- Fold ... (Blue) -->
+                        <g transform="translate(0, 158)">
+                            <rect width="144" height="28" rx="6" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5"
+                                stroke-dasharray="4,3" />
+                            <text x="72" y="19" text-anchor="middle" font-size="14" font-weight="700"
+                                fill="#3b82f6">&bull; &bull; &bull;</text>
+                        </g>
+
+                        <!-- Fold P_i (Blue) -->
+                        <g transform="translate(0, 194)" filter="url(#card-shadow-s3)">
+                            <rect width="144" height="36" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" />
+                            <circle cx="18" cy="18" r="4" fill="#3b82f6" />
+                            <text x="76" y="23" text-anchor="middle" font-size="12.5" font-weight="700"
+                                fill="#1e3a8a">Fold P<tspan dy="3" font-size="9">i</tspan></text>
+                        </g>
+                    </g>
+
+                    <!-- ========================================== -->
+                    <!-- ROUTING ARROWS (Folds -> Decoupled Steps)  -->
+                    <!-- ========================================== -->
+                    <!-- Blue Routing: Top folds & Bottom folds merging into Selection Box -->
+                    <path d="M 369 54 L 395 54 L 395 72 L 428 72" fill="none" stroke="#3b82f6" stroke-width="2"
+                        marker-end="url(#arr-blue)" />
+                    <path d="M 369 226 L 395 226 L 395 102 L 428 102" fill="none" stroke="#3b82f6" stroke-width="2"
+                        stroke-dasharray="5,3" marker-end="url(#arr-blue)" />
+
+                    <!-- Green Routing: Held-out Fold p going straight to Evaluation Box -->
+                    <path d="M 369 140 L 410 140 L 410 205 L 428 205" fill="none" stroke="#16a34a" stroke-width="2.5"
+                        marker-end="url(#arr-green)" />
+
+                    <!-- ========================================== -->
+                    <!-- RIGHT TOP: 1. Selection Step (Blue)        -->
+                    <!-- ========================================== -->
+                    <g transform="translate(436, 22)" filter="url(#card-shadow-s3)">
+                        <rect width="428" height="106" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+
+                        <!-- Custom Vector Icon: Filter / Trophy Winner -->
+                        <g transform="translate(16, 22)">
+                            <rect width="44" height="44" rx="10" fill="#dbeafe" />
+                            <polygon points="10,12 34,12 25,24 25,33 19,31 19,24" fill="#ffffff" stroke="#2563eb"
+                                stroke-width="2" stroke-linejoin="round" />
+                            <circle cx="31" cy="31" r="7" fill="#2563eb" />
+                            <text x="31" y="34.5" text-anchor="middle" font-size="10" font-weight="800"
+                                fill="#ffffff">★</text>
+                        </g>
+
+                        <text x="74" y="32" font-size="14.5" font-weight="800" fill="#1e3a8a">1. Selection Step:
+                            O<tspan dy="-4" font-size="10">i</tspan>
+                            <tspan dy="4" font-size="10">&minus;p</tspan> (All folds except p)
+                        </text>
+                        <text x="74" y="54" font-size="13" fill="#1e293b">Apply decision rule <tspan font-weight="700"
+                                fill="#1d4ed8">D(O<tspan dy="-3" font-size="9">i</tspan>
+                                <tspan dy="3" font-size="9">&minus;p</tspan>)
+                            </tspan> to pick winning arm <tspan font-weight="700" font-style="italic">k*</tspan></text>
+                        <rect x="74" y="68" width="334" height="24" rx="6" fill="#dbeafe" />
+                        <text x="241" y="84" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e40af">🔒
+                            Completely isolated from held-out Fold p</text>
+                    </g>
+
+                    <!-- Arrow from Selection (Chosen Arm k*) down to Evaluation -->
+                    <path d="M 650 128 L 650 154" fill="none" stroke="#1e3a8a" stroke-width="2.2"
+                        marker-end="url(#arr-slate)" />
+                    <rect x="660" y="131" width="136" height="20" rx="5" fill="#f1f5f9" stroke="#cbd5e1"
+                        stroke-width="1" />
+                    <text x="728" y="145" text-anchor="middle" font-size="11" font-weight="700" fill="#1e3a8a">Passes
+                        winner k*</text>
+
+                    <!-- ========================================== -->
+                    <!-- RIGHT BOTTOM: 2. Evaluation Step (Green)   -->
+                    <!-- ========================================== -->
+                    <g transform="translate(436, 162)" filter="url(#card-shadow-s3)">
+                        <rect width="428" height="92" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2" />
+
+                        <!-- Custom Vector Icon: Magnifying Glass / Unbiased Check -->
+                        <g transform="translate(16, 20)">
+                            <rect width="44" height="44" rx="10" fill="#dcfce7" />
+                            <circle cx="20" cy="20" r="9" fill="#ffffff" stroke="#15803d" stroke-width="2.2" />
+                            <line x1="27" y1="27" x2="34" y2="34" stroke="#15803d" stroke-width="2.8"
+                                stroke-linecap="round" />
+                            <polyline points="16.5,20 19,22.5 24,17.5" fill="none" stroke="#16a34a" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+
+                        <text x="74" y="30" font-size="14.5" font-weight="800" fill="#15803d">2. Evaluation Step:
+                            Fold p</text>
+                        <text x="74" y="51" font-size="13" fill="#1e293b">Measure unbiased reward <tspan
+                                font-weight="700" fill="#15803d">R&#770;<tspan dy="-4" font-size="9.5">CV</tspan>
+                                <tspan dy="4" font-size="9.5">ip</tspan>
+                            </tspan> of arm <tspan font-weight="700" font-style="italic">k*</tspan> on Fold p</text>
+                        <text x="74" y="73" font-size="12" font-weight="700" fill="#16a34a">&#10003; Eliminates
+                            selection bias (Winner’s Curse)</text>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="cols" style="margin-top:8px;">
+                <div class="box" style="border-top:3px solid #3b82f6;">
+                    <h3 style="color:#1e3a8a;">Step-by-Step Algorithm</h3>
+                    <ul style="line-height:1.5;">
+                        <li><b>Split:</b> Randomly partition units in experiment <i>i</i> into <b>P<sub>i</sub></b>
+                            equal folds.</li>
+                        <li><b>Select &amp; Evaluate:</b> For each fold <i>p = 1,&hellip;,P<sub>i</sub></i>, pick the
+                            winner using <b>O<sup>i</sup><sub>&minus;p</sub></b>, then measure its reward strictly on
+                            fold <b>p</b>.</li>
+                        <li><b>Aggregate:</b> Average <b>R&#770;<sup>CV</sup><sub>ip</sub></b> across all folds and all
+                            <i>N</i> experiments.
                         </li>
-                        <li>Estimate the mean reward as the (weighted) mean of R̂<sup>CV</sup><sub>ip</sub> over all
-                            folds and experiments.</li>
                     </ul>
                 </div>
-                <div class="box">
-                    <h3>Estimators &amp; Mechanism</h3>
-                    <div class="eq">R̂<sup>CV</sup><sub>ip</sub> = (1/M<sub>ip</sub>) Σ<sub>m=1..M<sub>ip</sub></sub>
-                        Σ<sub>k=1..K<sub>i</sub></sub> 1(D(O<sup>i</sup><sub>−p</sub>) = k)
-                        ψ(O<sup>i</sup><sub>km</sub>)</div>
-                    <div class="eq">Γ̂<sup>CV</sup> = (1 / Σ<sub>i=1..N</sub> P<sub>i</sub>) Σ<sub>i=1..N</sub>
-                        Σ<sub>p=1..P<sub>i</sub></sub> R̂<sup>CV</sup><sub>ip</sub></div>
-                    <ul>
-                        <li><b>Separation:</b> separates the data used to choose the winning arm from the data used to
-                            estimate its reward, eliminating the winner’s curse.</li>
-                    </ul>
+                <div class="box" style="border-top:3px solid #16a34a;">
+                    <h3 style="color:#15803d;">CV Estimators</h3>
+                    <div class="eq" style="background:#f8fafc; padding:8px 10px; font-size:0.95rem; margin:6px 0;">
+                        R&#770;<sup>CV</sup><sub>ip</sub> = (1/M<sub>ip</sub>) &Sigma;<sub>m=1..M<sub>ip</sub></sub>
+                        &Sigma;<sub>k=1..K<sub>i</sub></sub> <b>1(D(O<sup>i</sup><sub>&minus;p</sub>) = k)</b>
+                        &psi;(O<sup>i</sup><sub>km</sub>)
+                    </div>
+                    <div class="eq"
+                        style="background:#f0fdf4; border-left:3px solid #16a34a; padding:8px 10px; font-size:0.95rem; margin:6px 0;">
+                        <b>&Gamma;&#770;<sup>CV</sup></b> = (1 / &Sigma;<sub>i=1..N</sub> P<sub>i</sub>)
+                        &Sigma;<sub>i=1..N</sub> &Sigma;<sub>p=1..P<sub>i</sub></sub> R&#770;<sup>CV</sup><sub>ip</sub>
+                    </div>
+                    <p style="font-size:0.9rem; color:#334155; margin:6px 0 0;"><b>Key mechanism:</b> Decoupling
+                        selection data from evaluation data removes selection bias.</p>
                 </div>
             </div>
         </section>
 
+        <!-- PART 2: Slide 4/6 -->
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (remaining bias)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 4/6</p>
             <h2>The remaining bias of the CV estimator</h2>
 
-            <!-- SVG diagram comparing full-sample rule vs split-sample rule -->
-            <svg class="fig" viewBox="0 0 700 78" role="img" xmlns="http://www.w3.org/2000/svg">
-                <rect class="b" x="0" y="4" width="215" height="70" rx="6" />
-                <text x="107" y="24" text-anchor="middle" font-weight="bold">Target Estimand</text>
-                <text x="107" y="43" text-anchor="middle">Rule applied to full sample O<tspan dy="-5" font-size="9">i
-                    </tspan></text>
-                <text x="107" y="61" text-anchor="middle">(all M<tspan dy="4" font-size="9">i</tspan>
-                    <tspan dy="-4"> observations)</tspan>
-                </text>
+            <!-- Enhanced Visual SVG: Full Sample vs Split Sample Size Mismatch -->
+            <div style="width: 100%; max-width: 880px; margin: 0.75rem auto;">
+                <svg class="fig" viewBox="0 0 880 185" role="img" xmlns="http://www.w3.org/2000/svg"
+                    style="width: 100%; height: auto; font-family: system-ui, -apple-system, sans-serif;">
+                    <defs>
+                        <marker id="arr-s4-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+                        </marker>
+                        <filter id="card-shadow-s4" x="-5%" y="-5%" width="110%" height="110%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+                        </filter>
+                    </defs>
 
-                <path d="M219 39 h22 m-6 -4 l6 4 l-6 4" class="ar" />
+                    <!-- ========================================== -->
+                    <!-- BOX 1: Target Estimand (100% Sample)       -->
+                    <!-- ========================================== -->
+                    <g transform="translate(12, 12)" filter="url(#card-shadow-s4)">
+                        <rect width="262" height="160" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+                        <text x="131" y="26" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">1.
+                            Target Estimand</text>
+                        <text x="131" y="45" text-anchor="middle" font-size="12" fill="#1e293b">Rule D applied to full
+                            <tspan font-weight="700" fill="#1d4ed8">O<tspan dy="-4" font-size="8.5">i</tspan>
+                            </tspan>
+                        </text>
 
-                <rect class="b hl" x="245" y="4" width="215" height="70" rx="6" />
-                <text x="352" y="24" text-anchor="middle" font-weight="bold">CV Selection Sample</text>
-                <text x="352" y="43" text-anchor="middle">Rule applied to O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5" font-size="9">−p</tspan>
-                </text>
-                <text x="352" y="61" text-anchor="middle">((P−1)/P fraction of data)</text>
+                        <!-- 100% Sample Bar Visual -->
+                        <g transform="translate(26, 60)">
+                            <rect width="210" height="44" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" />
+                            <rect x="10" y="10" width="190" height="24" rx="5" fill="#3b82f6" />
+                            <text x="105" y="26" text-anchor="middle" font-size="11" font-weight="800"
+                                fill="#ffffff">100% of M<tspan dy="2" font-size="8.5">i</tspan>
+                                <tspan dy="-2"> units</tspan>
+                            </text>
+                        </g>
 
-                <path d="M464 39 h22 m-6 -4 l6 4 l-6 4" class="ar" />
+                        <text x="131" y="128" text-anchor="middle" font-size="11.5" font-weight="600"
+                            fill="#1e40af">Full statistical power</text>
+                        <text x="131" y="145" text-anchor="middle" font-size="11" fill="#3b82f6">Selection prob:
+                            Pr(D(O<tspan dy="-3" font-size="8">i</tspan>
+                            <tspan dy="3">) = k)</tspan>
+                        </text>
+                    </g>
 
-                <rect class="b" x="490" y="4" width="210" height="70" rx="6" />
-                <text x="595" y="24" text-anchor="middle" font-weight="bold">Consequence (Eq. 4)</text>
-                <text x="595" y="43" text-anchor="middle">Arm selection probabilities</text>
-                <text x="595" y="61" text-anchor="middle">Pr(D(O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5" font-size="9">−p</tspan>)=k) ≠ Pr(D(O<tspan dy="-5" font-size="9">i</tspan>
-                    <tspan dy="5">)=k)</tspan>
-                </text>
-            </svg>
+                    <!-- VS / Comparison Connector -->
+                    <g transform="translate(280, 74)">
+                        <circle cx="15" cy="18" r="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5" />
+                        <text x="15" y="22" text-anchor="middle" font-size="10.5" font-weight="800"
+                            fill="#475569">VS</text>
+                    </g>
 
-            <div class="eq">E[R̂<sup>CV</sup><sub>ip</sub>] − R<sub>i,D(O<sup>i</sup>)</sub> = Σ<sub>k=1..K</sub> (
-                (1/P) Σ<sub>p=1..P</sub> Pr(D(O<sup>i</sup><sub>−p</sub>) = k) − Pr(D(O<sup>i</sup>) = k) )
-                R<sub>ik</sub> (4)</div>
+                    <!-- ========================================== -->
+                    <!-- BOX 2: CV Selection Sample ((P-1)/P)       -->
+                    <!-- ========================================== -->
+                    <g transform="translate(316, 12)" filter="url(#card-shadow-s4)">
+                        <rect width="262" height="160" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" />
+                        <text x="131" y="26" text-anchor="middle" font-size="14" font-weight="800" fill="#92400e">2.
+                            CV Selection Sample</text>
+                        <text x="131" y="45" text-anchor="middle" font-size="12" fill="#1e293b">Rule D applied to
+                            <tspan font-weight="700" fill="#b45309">O<tspan dy="-4" font-size="8.5">i</tspan>
+                                <tspan dy="4" font-size="8.5">&minus;p</tspan>
+                            </tspan>
+                        </text>
 
-            <table>
+                        <!-- Partial Sample Bar Visual -->
+                        <g transform="translate(26, 60)">
+                            <rect width="210" height="44" rx="8" fill="#ffffff" stroke="#fde68a" stroke-width="1.5" />
+                            <!-- Included Folds -->
+                            <rect x="10" y="10" width="146" height="24" rx="5" fill="#f59e0b" />
+                            <text x="83" y="26" text-anchor="middle" font-size="11" font-weight="800"
+                                fill="#ffffff">(P&minus;1)/P data</text>
+                            <!-- Held-out Gap -->
+                            <rect x="160" y="10" width="40" height="24" rx="4" fill="#f1f5f9" stroke="#94a3b8"
+                                stroke-width="1.2" stroke-dasharray="3,2" />
+                            <text x="180" y="25" text-anchor="middle" font-size="9.5" font-weight="700"
+                                fill="#64748b">&minus;p</text>
+                        </g>
+
+                        <text x="131" y="128" text-anchor="middle" font-size="11.5" font-weight="600"
+                            fill="#92400e">Slightly noisier selection</text>
+                        <text x="131" y="145" text-anchor="middle" font-size="11" fill="#b45309">Selection prob:
+                            Pr(D(O<tspan dy="-3" font-size="8">i</tspan>
+                            <tspan dy="3" font-size="8">&minus;p</tspan>) = k)
+                        </text>
+                    </g>
+
+                    <!-- Arrow -> Consequence -->
+                    <line x1="578" y1="92" x2="608" y2="92" stroke="#475569" stroke-width="2.5"
+                        marker-end="url(#arr-s4-slate)" />
+
+                    <!-- ========================================== -->
+                    <!-- BOX 3: Sample-Size Mismatch Consequence    -->
+                    <!-- ========================================== -->
+                    <g transform="translate(616, 12)" filter="url(#card-shadow-s4)">
+                        <rect width="252" height="160" rx="12" fill="#f8fafc" stroke="#475569" stroke-width="2" />
+
+                        <!-- Custom Vector Icon: Tilted Scale (Unequal Probabilities) -->
+                        <g transform="translate(104, 12)">
+                            <circle cx="22" cy="20" r="18" fill="#fee2e2" />
+                            <line x1="22" y1="9" x2="22" y2="30" stroke="#991b1b" stroke-width="2"
+                                stroke-linecap="round" />
+                            <line x1="14" y1="30" x2="30" y2="30" stroke="#991b1b" stroke-width="2"
+                                stroke-linecap="round" />
+                            <!-- Tilted Beam -->
+                            <line x1="10" y1="18" x2="34" y2="12" stroke="#dc2626" stroke-width="2"
+                                stroke-linecap="round" />
+                            <circle cx="10" cy="21" r="2.5" fill="#3b82f6" />
+                            <circle cx="34" cy="15" r="2.5" fill="#f59e0b" />
+                        </g>
+
+                        <text x="126" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">3.
+                            Sample-Size Mismatch</text>
+                        <text x="126" y="83" text-anchor="middle" font-size="11.5" fill="#475569">Rule behaves
+                            differently at smaller M:</text>
+
+                        <rect x="18" y="94" width="216" height="28" rx="6" fill="#fef2f2" stroke="#fecaca"
+                            stroke-width="1" />
+                        <text x="126" y="112" text-anchor="middle" font-size="11.5" font-weight="800"
+                            fill="#dc2626">Pr(D(O<tspan dy="-3" font-size="8">i</tspan>
+                            <tspan dy="3" font-size="8">&minus;p</tspan>)=k) &ne; Pr(D(O<tspan dy="-3" font-size="8">i
+                            </tspan>
+                            <tspan dy="3">)=k)</tspan>
+                        </text>
+
+                        <text x="126" y="143" text-anchor="middle" font-size="11" font-weight="600"
+                            fill="#334155">Leaves small residual bias (Eq. 4)</text>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Equation (4) -->
+            <div class="eq"
+                style="background:#fffbeb; border-left:4px solid #f59e0b; padding:10px 14px; font-size:1.02rem;">
+                <b>Remaining Bias</b> = E[R&#770;<sup>CV</sup><sub>ip</sub>] &minus; R<sub>i,D(O<sup>i</sup>)</sub> =
+                &Sigma;<sub>k=1..K</sub> ( (1/P)&Sigma;<sub>p=1..P</sub> Pr(D(O<sup>i</sup><sub>&minus;p</sub>) = k)
+                &minus; Pr(D(O<sup>i</sup>) = k) ) R<sub>ik</sub> <span
+                    style="float:right; color:#92400e; font-size:0.9rem;">(Eq. 4)</span>
+            </div>
+
+            <table style="margin-top:12px;">
                 <thead>
                     <tr>
-                        <th style="width:24%">Approach</th>
-                        <th style="width:42%">Mechanism &amp; Properties</th>
+                        <th style="width:25%">Solution / Approach</th>
+                        <th style="width:41%">Mechanism &amp; Theoretical Property</th>
                         <th style="width:34%">Caveat / Practical Guidance</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td><b>1. Increase folds P</b><br><span class="note">(Equal fold sizes M<sub>ip</sub> =
+                        <td><b>1. Increase folds P</b><br><span class="note">(Equal sizes M<sub>ip</sub> =
                                 M<sub>i</sub>/P)</span></td>
-                        <td>Unbiased for the rule applied to the first <b>(P−1)/P</b> fraction of the data; approaches
-                            full-sample estimand as P → M<sub>i</sub>.</td>
-                        <td>Leave-one-out still uses <b>M<sub>i</sub>−1</b> observations (matters when experiments are
-                            barely powered). Assess sensitivity of CV estimator to P.</td>
+                        <td>Unbiased for the rule applied to <b>(P&minus;1)/P</b> of the data; converges to full-sample
+                            target as <b>P &rarr; M<sub>i</sub></b> (Leave-One-Out).</td>
+                        <td>LOO still uses <b>M<sub>i</sub>&minus;1</b> units (can matter if experiments are
+                            underpowered). Check sensitivity across different <i>P</i>.</td>
                     </tr>
                     <tr>
-                        <td><b>2. Random M<sub>i</sub></b><br><span class="note">(M<sub>i</sub> ~ Poisson(M₀))</span>
-                        </td>
-                        <td>Consistent with enrolling a fixed percentage of incoming units over a fixed time period;
-                            incurs <b>zero bias on average</b> up to a scaling.</td>
-                        <td>Formalized via leave-ℓ-out CV in Theorems 3.1 and 3.2 (next slides).</td>
+                        <td><b>2. Random M<sub>i</sub></b><br><span class="note">(M<sub>i</sub> ~
+                                Poisson(M<sub>0</sub>))</span></td>
+                        <td>Matches enrolling a fixed % of traffic over a fixed window; achieves <b>exact zero bias on
+                                average</b> (up to scaling).</td>
+                        <td>Formalized via leave-&ell;-out CV in <b>Theorems 3.1 &amp; 3.2</b> (next slides).</td>
                     </tr>
                 </tbody>
             </table>
         </section>
 
+        <!-- PART 2: Slide 5/6 -->
         <section class="slide" data-part="2" data-tag="Part 2 · Sec. 3 (Theorem 3.1)">
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 5/6</p>
             <h2>Theorem 3.1 and the Stein–Chen proof idea</h2>
 
-            <!-- Upgraded Visual SVG: Poisson Sample-Size Shift Mechanism -->
-            <svg class="fig" viewBox="0 0 700 135" role="img" xmlns="http://www.w3.org/2000/svg">
-                <!-- Left: CV Observation at size M_i - l -->
-                <rect class="b" x="10" y="15" width="195" height="90" rx="6" />
-                <text x="107" y="36" text-anchor="middle" font-weight="bold">1. Leave-ℓ-out CV</text>
-                <!-- Mini sample blocks representing M_i - l vs l -->
-                <rect x="28" y="48" width="110" height="18" rx="3" fill="currentColor" fill-opacity="0.15" stroke="currentColor" />
-                <text x="83" y="61" text-anchor="middle" font-size="10">M<tspan dy="3" font-size="8">i</tspan><tspan dy="-3"> − ℓ (Select)</tspan></text>
-                <rect x="142" y="48" width="45" height="18" rx="3" stroke="currentColor" stroke-dasharray="3,2" fill="none" />
-                <text x="164" y="61" text-anchor="middle" font-size="10">ℓ (Eval)</text>
-                <text x="107" y="88" text-anchor="middle" font-size="11">Yields P<tspan dy="3" font-size="8">i</tspan><tspan dy="-3"> · R</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">(M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">−ℓ)</tspan></text>
+            <!-- Enhanced Visual SVG: Stein-Chen Sample Size Shift Bridge -->
+            <div style="width: 100%; max-width: 880px; margin: 0.75rem auto;">
+                <svg class="fig" viewBox="0 0 880 205" role="img" xmlns="http://www.w3.org/2000/svg"
+                    style="width: 100%; height: auto; font-family: system-ui, -apple-system, sans-serif;">
+                    <defs>
+                        <marker id="arr-s5-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+                        </marker>
+                        <filter id="card-shadow-s5" x="-5%" y="-5%" width="110%" height="110%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+                        </filter>
+                    </defs>
 
-                <!-- Curved Shift Arrow (Stein-Chen) -->
-                <path d="M 212 60 Q 350 10 482 56" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4,3" />
-                <path d="M 476 51 L 484 57 L 474 59" class="ar" />
-                
-                <!-- Center Badge: Stein-Chen Identity -->
-                <rect class="b hl" x="245" y="42" width="210" height="58" rx="6" />
-                <text x="350" y="62" text-anchor="middle" font-weight="bold">2. Stein–Chen Identity (×ℓ)</text>
-                <text x="350" y="79" text-anchor="middle" font-size="11">M₀<tspan dy="-4" font-size="8">ℓ</tspan><tspan dy="4"> E[f(M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">)] = E[M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">⋯(M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">−ℓ+1)f(M</tspan><tspan dy="3" font-size="8">i</tspan><tspan dy="-3">−ℓ)]</text>
-                <text x="350" y="93" text-anchor="middle" font-size="10" fill="var(--mute)">Shifts sample size back by +ℓ</text>
+                    <!-- ========================================== -->
+                    <!-- LEFT: Leave-l-out CV (Size M_i - l)        -->
+                    <!-- ========================================== -->
+                    <g transform="translate(12, 22)" filter="url(#card-shadow-s5)">
+                        <rect width="245" height="168" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+                        <text x="122.5" y="26" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1e3a8a">1.
+                            Leave-&ell;-out CV</text>
+                        <text x="122.5" y="44" text-anchor="middle" font-size="11.5" fill="#1d4ed8">Evaluates at size
+                            M<tspan dy="2" font-size="8.5">i</tspan>
+                            <tspan dy="-2"> &minus; &ell;</tspan>
+                        </text>
 
-                <!-- Right: Unbiased Full-Sample Target -->
-                <rect class="b hl" x="495" y="15" width="195" height="90" rx="6" />
-                <text x="592" y="36" text-anchor="middle" font-weight="bold">3. Target Estimand</text>
-                <!-- Full sample block -->
-                <rect x="515" y="48" width="155" height="18" rx="3" fill="currentColor" fill-opacity="0.25" stroke="currentColor" />
-                <text x="592" y="61" text-anchor="middle" font-size="10">Full sample M<tspan dy="3" font-size="8">i</tspan><tspan dy="-3"> ~ Poisson(M₀)</tspan></text>
-                <text x="592" y="88" text-anchor="middle" font-size="11" font-weight="bold">Exact E[R<tspan dy="3" font-size="8">i,D(Oⁱ)</tspan><tspan dy="-3">] (Zero Bias)</tspan></text>
-            </svg>
+                        <!-- Visual Split Bar: M_i - l vs l -->
+                        <g transform="translate(20, 56)">
+                            <rect width="205" height="48" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" />
+                            <rect x="8" y="10" width="132" height="28" rx="4" fill="#3b82f6" />
+                            <text x="74" y="28" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">M
+                                <tspan dy="2" font-size="8">i</tspan>
+                                <tspan dy="-2"> &minus; &ell; (Select)</tspan>
+                            </text>
 
-            <p>Setting: M<sub>i</sub> ~ Poisson(M₀) (consistent with enrolling a fixed percentage of incoming units over a
-                fixed time period); leave-ℓ-out CV with P<sub>i</sub> = ℓ!<sup>−1</sup>
-                Π<sub>j=0..ℓ−1</sub>(M<sub>i</sub>−j) folds, each a subset of ℓ units.</p>
-            <div class="eq"><b>Theorem 3.1.</b> E[ M₀<sup>−ℓ</sup> ℓ! Σ<sub>p=1..P<sub>i</sub></sub>
-                R̂<sup>CV</sup><sub>ip</sub> ] = E[ R<sub>i,D(O<sup>i</sup>)</sub> ]</div>
-            <h3>Proof steps</h3>
-            <ul>
-                <li>Define R<sub>i</sub>(t) = E[R<sub>i,D(O<sup>i</sup>)</sub> | M<sub>i</sub> = t]. Then
-                    E[R̂<sup>CV</sup><sub>ip</sub> | M<sub>i</sub>] = R<sub>i</sub>(M<sub>i</sub>−ℓ), so E[Σ<sub>p</sub>
-                    R̂<sup>CV</sup><sub>ip</sub> | M<sub>i</sub>] = P<sub>i</sub> R<sub>i</sub>(M<sub>i</sub>−ℓ).</li>
-                <li>By total expectation, E[R<sub>i,D(O<sup>i</sup>)</sub>] = E[R<sub>i</sub>(M<sub>i</sub>)].</li>
-                <li>Stein–Chen: for X ~ Poisson(λ), λE[f(X)] = E[X f(X−1)] for any f: ℤ → ℝ. Applying it ℓ times:
-                    λ<sup>ℓ</sup>E[f(X)] = E[X(X−1)⋯(X−ℓ+1) f(X−ℓ)].</li>
-                <li>Since P<sub>i</sub> = ℓ!<sup>−1</sup> Π<sub>j=0..ℓ−1</sub>(M<sub>i</sub>−j), the conclusion follows.
-                </li>
-            </ul>
-            <p><b>Implication:</b> if M<sub>i</sub> is Poisson, CV can select the best rule in terms of R from a finite
-                set as N → ∞, without requiring M<sub>i</sub> → ∞.</p>
+                            <rect x="144" y="10" width="53" height="28" rx="4" fill="#dcfce7" stroke="#16a34a"
+                                stroke-width="1.5" stroke-dasharray="3,2" />
+                            <text x="170.5" y="28" text-anchor="middle" font-size="10.5" font-weight="700"
+                                fill="#15803d">&ell; (Eval)</text>
+                        </g>
+
+                        <text x="122.5" y="128" text-anchor="middle" font-size="11.5" fill="#1e293b">Sum over P<tspan
+                                dy="2" font-size="8.5">i</tspan>
+                            <tspan dy="-2"> subsets gives:</tspan>
+                        </text>
+                        <text x="122.5" y="148" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">P
+                            <tspan dy="2" font-size="8.5">i</tspan>
+                            <tspan dy="-2"> &middot; R</tspan>
+                            <tspan dy="2" font-size="8.5">i</tspan>
+                            <tspan dy="-2">(M</tspan>
+                            <tspan dy="2" font-size="8.5">i</tspan>
+                            <tspan dy="-2"> &minus; &ell;)</tspan>
+                        </text>
+                    </g>
+
+                    <!-- ========================================== -->
+                    <!-- CENTER: Stein-Chen Identity Bridge         -->
+                    <!-- ========================================== -->
+                    <g transform="translate(285, 36)" filter="url(#card-shadow-s5)">
+                        <rect width="310" height="148" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" />
+
+                        <!-- Custom Vector Icon: Magic Wand / Shift Spark -->
+                        <g transform="translate(135, 10)">
+                            <rect width="40" height="32" rx="8" fill="#fef3c7" />
+                            <text x="20" y="22" text-anchor="middle" font-size="16" font-weight="800"
+                                fill="#d97706">+&ell;</text>
+                        </g>
+
+                        <text x="155" y="58" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">2.
+                            Stein–Chen Identity (&times;&ell;)</text>
+                        <text x="155" y="75" text-anchor="middle" font-size="11" fill="#b45309">For Poisson(&lambda;),
+                            combinatorial factor cancels:</text>
+
+                        <rect x="16" y="84" width="278" height="30" rx="6" fill="#ffffff" stroke="#fde68a"
+                            stroke-width="1.5" />
+                        <text x="155" y="103" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e293b">M
+                            <tspan dy="3" font-size="8.5">0</tspan>
+                            <tspan dy="-7" font-size="8.5">&ell;</tspan>
+                            <tspan dy="4">E[f(M</tspan>
+                            <tspan dy="3" font-size="8.5">i</tspan>
+                            <tspan dy="-3">)] = E[M</tspan>
+                            <tspan dy="3" font-size="8.5">i</tspan>
+                            <tspan dy="-3">&ctdot;(M</tspan>
+                            <tspan dy="3" font-size="8.5">i</tspan>
+                            <tspan dy="-3">&minus;&ell;+1)f(M</tspan>
+                            <tspan dy="3" font-size="8.5">i</tspan>
+                            <tspan dy="-3">&minus;&ell;)]</tspan>
+                        </text>
+
+                        <text x="155" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Exact
+                            expectation shift: (M<tspan dy="2" font-size="8">i</tspan>
+                            <tspan dy="-2">&minus;&ell;) &rarr; M</tspan>
+                            <tspan dy="2" font-size="8">i</tspan>
+                        </text>
+                    </g>
+
+                    <!-- Curved Bridge Arrow Connecting Left -> Center -> Right -->
+                    <path d="M 257 68 Q 440 2 615 64" fill="none" stroke="#16a34a" stroke-width="2.5"
+                        stroke-dasharray="5,3" marker-end="url(#arr-s5-green)" />
+
+                    <!-- ========================================== -->
+                    <!-- RIGHT: Exact Unbiased Target Estimand      -->
+                    <!-- ========================================== -->
+                    <g transform="translate(623, 22)" filter="url(#card-shadow-s5)">
+                        <rect width="245" height="168" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2" />
+                        <text x="122.5" y="26" text-anchor="middle" font-size="13.5" font-weight="800" fill="#15803d">3.
+                            Target Estimand</text>
+                        <text x="122.5" y="44" text-anchor="middle" font-size="11.5" fill="#166534">Full Poisson
+                            sample M<tspan dy="2" font-size="8.5">i</tspan></text>
+
+                        <!-- Full Sample Bar Visual -->
+                        <g transform="translate(20, 56)">
+                            <rect width="205" height="48" rx="8" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5" />
+                            <rect x="8" y="10" width="189" height="28" rx="4" fill="#16a34a" />
+                            <text x="102.5" y="28" text-anchor="middle" font-size="11" font-weight="800"
+                                fill="#ffffff">Full M<tspan dy="2" font-size="8">i</tspan>
+                                <tspan dy="-2"> ~ Poisson(M</tspan>
+                                <tspan dy="2" font-size="8">0</tspan>
+                                <tspan dy="-2">)</tspan>
+                            </text>
+                        </g>
+
+                        <text x="122.5" y="128" text-anchor="middle" font-size="12" font-weight="800"
+                            fill="#15803d">&#10003; Exact E[R<tspan dy="3" font-size="8.5">i,D(Oⁱ)</tspan>
+                            <tspan dy="-3">]</tspan>
+                        </text>
+                        <text x="122.5" y="148" text-anchor="middle" font-size="11" font-weight="700"
+                            fill="#166534">Zero residual bias (finite M<tspan dy="2" font-size="8">0</tspan>
+                            <tspan dy="-2">)</tspan>
+                        </text>
+                    </g>
+                </svg>
+            </div>
+
+            <p style="margin:6px 0;"><b>Setting:</b> M<sub>i</sub> ~ Poisson(M<sub>0</sub>) (enrolling a fixed % of
+                incoming units over a fixed time window); leave-&ell;-out CV with P<sub>i</sub> =
+                &ell;!<sup>&minus;1</sup> &Pi;<sub>j=0..&ell;&minus;1</sub>(M<sub>i</sub>&minus;j) folds, each a subset
+                of &ell; units.</p>
+
+            <div class="eq"
+                style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 14px; font-size:1.02rem;">
+                <b>Theorem 3.1:</b> &nbsp; E[ M<sub>0</sub><sup>&minus;&ell;</sup> &ell;!
+                &Sigma;<sub>p=1..P<sub>i</sub></sub> R&#770;<sup>CV</sup><sub>ip</sub> ] = E[
+                R<sub>i,D(O<sup>i</sup>)</sub> ]
+            </div>
+
+            <div class="box" style="margin-top:10px; border-top:3px solid #3b82f6;">
+                <h3 style="color:#1e3a8a; margin-bottom:6px;">Proof Sketch</h3>
+                <ul style="line-height:1.45; margin:0;">
+                    <li>Define R<sub>i</sub>(t) = E[R<sub>i,D(O<sup>i</sup>)</sub> | M<sub>i</sub> = t]. Then
+                        E[&Sigma;<sub>p</sub> R&#770;<sup>CV</sup><sub>ip</sub> | M<sub>i</sub>] = P<sub>i</sub>
+                        R<sub>i</sub>(M<sub>i</sub>&minus;&ell;).</li>
+                    <li>By total expectation, target E[R<sub>i,D(O<sup>i</sup>)</sub>] =
+                        E[R<sub>i</sub>(M<sub>i</sub>)].</li>
+                    <li><b>Stein–Chen Identity:</b> For X ~ Poisson(&lambda;), &lambda;<sup>&ell;</sup>E[f(X)] =
+                        E[X(X&minus;1)&ctdot;(X&minus;&ell;+1)f(X&minus;&ell;)].</li>
+                    <li>Substituting P<sub>i</sub> = &ell;!<sup>&minus;1</sup>
+                        &Pi;<sub>j=0..&ell;&minus;1</sub>(M<sub>i</sub>&minus;j) cancels the combinatorial factor,
+                        yielding exact unbiasedness as N &rarr; &infin; (without needing M<sub>i</sub> &rarr; &infin;).
+                    </li>
+                </ul>
+            </div>
         </section>
 
         <!-- SLIDE 6/6: Theorem 3.2 -->
@@ -777,64 +1731,166 @@
             <p class="tag">Part 2 · Sec. 3 Proposed Methodology — 6/6</p>
             <h2>Theorem 3.2 and the Chernoff / union bound proof idea</h2>
 
-            <!-- Upgraded Visual SVG: Concentration & Union Bound Funnel -->
-            <svg class="fig" viewBox="0 0 700 135" role="img" xmlns="http://www.w3.org/2000/svg">
-                <!-- Left: Candidate Rules Pool |D| -->
-                <rect class="b" x="10" y="12" width="175" height="108" rx="6" />
-                <text x="97" y="32" text-anchor="middle" font-weight="bold">Candidate Rules (|𝒟|)</text>
-                <!-- Multiple rule dots/bars -->
-                <line x1="30" y1="48" x2="165" y2="48" stroke="currentColor" stroke-width="2" />
-                <text x="97" y="45" text-anchor="middle" font-size="9">D₁: X̄<tspan dy="2" font-size="7">i</tspan><tspan dy="-2">(D₁) centered at 0</tspan></text>
-                <line x1="30" y1="68" x2="165" y2="68" stroke="currentColor" stroke-width="2" />
-                <text x="97" y="65" text-anchor="middle" font-size="9">D₂: X̄<tspan dy="2" font-size="7">i</tspan><tspan dy="-2">(D₂) centered at 0</tspan></text>
-                <text x="97" y="84" text-anchor="middle" font-size="11">⋮</text>
-                <line x1="30" y1="102" x2="165" y2="102" stroke="currentColor" stroke-width="2" />
-                <text x="97" y="99" text-anchor="middle" font-size="9">D<tspan dy="2" font-size="7">|𝒟|</tspan><tspan dy="-2">: bounded by C</tspan></text>
+            <!-- Enhanced Visual SVG: Concentration & Union Bound Guarantee -->
+            <div style="width: 100%; max-width: 880px; margin: 0.75rem auto;">
+                <svg class="fig" viewBox="0 0 880 195" role="img" xmlns="http://www.w3.org/2000/svg"
+                    style="width: 100%; height: auto; font-family: system-ui, -apple-system, sans-serif;">
+                    <defs>
+                        <marker id="arr-s6-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+                        </marker>
+                        <marker id="arr-s6-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6"
+                            orient="auto-start-reverse">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+                        </marker>
+                        <filter id="card-shadow-s6" x="-5%" y="-5%" width="110%" height="110%">
+                            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+                        </filter>
+                    </defs>
 
-                <!-- Arrow 1 -->
-                <path d="M 190 66 H 222 m -6 -4 l 6 4 l -6 4" class="ar" />
+                    <!-- ========================================== -->
+                    <!-- STEP 1: Candidate Rule Class |D|           -->
+                    <!-- ========================================== -->
+                    <g transform="translate(12, 12)" filter="url(#card-shadow-s6)">
+                        <rect width="250" height="170" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+                        <text x="125" y="26" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1e3a8a">1.
+                            Rule Class (|&#x1D49F;|)</text>
+                        <text x="125" y="43" text-anchor="middle" font-size="11.5" fill="#1d4ed8">Bounded outcomes in
+                            [&minus;C, C]</text>
 
-                <!-- Middle: Bell Curve / Tail Concentration (Chernoff) -->
-                <rect class="b" x="228" y="12" width="215" height="108" rx="6" />
-                <text x="335" y="32" text-anchor="middle" font-weight="bold">Single-Rule Concentration</text>
-                <!-- Bell Curve Path -->
-                <path d="M 248 92 Q 285 92 305 68 T 335 44 T 365 68 Q 385 92 422 92" fill="none" stroke="currentColor" stroke-width="2" />
-                <!-- Shaded tails -->
-                <path d="M 248 92 Q 270 92 282 84 L 282 92 Z" fill="currentColor" fill-opacity="0.35" />
-                <path d="M 422 92 Q 400 92 388 84 L 388 92 Z" fill="currentColor" fill-opacity="0.35" />
-                <line x1="335" y1="40" x2="335" y2="95" stroke="currentColor" stroke-dasharray="2,2" />
-                <text x="335" y="109" text-anchor="middle" font-size="10">Chernoff tail ≤ 2exp(−N·M₀·ε² / 4C²)</text>
+                        <!-- Stacked Rule Cards -->
+                        <g transform="translate(22, 54)">
+                            <rect x="0" y="0" width="206" height="24" rx="5" fill="#ffffff" stroke="#93c5fd"
+                                stroke-width="1.5" />
+                            <circle cx="16" cy="12" r="3.5" fill="#3b82f6" />
+                            <text x="108" y="16" text-anchor="middle" font-size="11" font-weight="700"
+                                fill="#1e293b">Rule D<tspan dy="2" font-size="8.5">1</tspan>
+                                <tspan dy="-2"> (Unbiased via Thm 3.1)</tspan>
+                            </text>
 
-                <!-- Arrow 2: Union Bound -->
-                <path d="M 448 66 H 480 m -6 -4 l 6 4 l -6 4" class="ar" />
+                            <rect x="0" y="29" width="206" height="24" rx="5" fill="#ffffff" stroke="#93c5fd"
+                                stroke-width="1.5" />
+                            <circle cx="16" cy="41" r="3.5" fill="#3b82f6" />
+                            <text x="108" y="45" text-anchor="middle" font-size="11" font-weight="700"
+                                fill="#1e293b">Rule D<tspan dy="2" font-size="8.5">2</tspan>
+                                <tspan dy="-2"> (Unbiased via Thm 3.1)</tspan>
+                            </text>
 
-                <!-- Right: Uniform Regret Bound -->
-                <rect class="b hl" x="486" y="12" width="204" height="108" rx="6" />
-                <text x="588" y="34" text-anchor="middle" font-weight="bold">Union Bound over |𝒟|</text>
-                <text x="588" y="55" text-anchor="middle" font-size="11">Simultaneous control across</text>
-                <text x="588" y="70" text-anchor="middle" font-size="11">all |𝒟| decision rules</text>
-                <rect x="502" y="80" width="172" height="28" rx="4" fill="currentColor" fill-opacity="0.12" />
-                <text x="588" y="98" text-anchor="middle" font-weight="bold" font-size="12">Regret = O<tspan dy="3" font-size="9">p</tspan><tspan dy="-3">(√(log|𝒟| / N·M₀))</tspan></text>
-            </svg>
+                            <rect x="0" y="58" width="206" height="24" rx="5" fill="#dbeafe" stroke="#3b82f6"
+                                stroke-width="1.5" />
+                            <circle cx="16" cy="70" r="3.5" fill="#1d4ed8" />
+                            <text x="108" y="74" text-anchor="middle" font-size="11" font-weight="800"
+                                fill="#1e3a8a">&hellip; Rule D<tspan dy="2" font-size="8.5">|&#x1D49F;|</tspan>
+                                <tspan dy="-2"> (All candidates)</tspan>
+                            </text>
+                        </g>
 
-            <div class="eq"><b>Theorem 3.2.</b> Suppose M<sub>i</sub> ~ Poisson(M₀),
-                ‖ψ(O<sup>i</sup><sub>km</sub>)‖<sub>∞</sub> &lt; ∞, |𝒟| &lt; ∞, and D̂ ∈ argmax<sub>D∈𝒟</sub>
-                Γ̂<sup>CV</sup>(D) with ℓ = 1 (leave-one-out, P<sub>i</sub> = M<sub>i</sub>). Then
-                max<sub>D∈𝒟</sub> Γ(D) − Γ(D̂) = O<sub>p</sub>( √( log|𝒟| / (N M₀) ) ).</div>
-            <h3>Proof steps</h3>
-            <ul>
-                <li>Let X<sub>i</sub>(D) = M₀<sup>−1</sup> Σ<sub>m=1..M<sub>i</sub></sub>
-                    R̂<sup>CV</sup><sub>ip</sub>(D); then D̂ ∈ argmax<sub>D</sub> (1/N) Σ<sub>i</sub> X<sub>i</sub>(D).
-                </li>
-                <li>Hence max<sub>D</sub> Γ(D) − Γ(D̂) ≤ 2 sup<sub>D∈𝒟</sub> | (1/N) Σ<sub>i</sub> X̄<sub>i</sub>(D) |,
-                    where X̄<sub>i</sub>(D) = X<sub>i</sub>(D) − R<sub>i,D(O<sup>i</sup>)</sub>.</li>
-                <li>Theorem 3.1 gives E[X̄<sub>i</sub>(D)] = 0. Let C = ‖ψ(O<sup>i</sup><sub>km</sub>)‖<sub>∞</sub>.
-                </li>
-                <li>Across experiments the expectation of exp((t/N) Σ X̄<sub>i</sub>) factorizes into an N-th power;
-                    using the Poisson form of E[exp(s X<sub>i</sub>(D))] it is bounded by exp(t²C²/(N M₀)) for |s|C ≤
-                    M₀.</li>
-                <li>“The rest follows by a Chernoff and union bound.”</li>
-            </ul>
+                        <text x="125" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e40af">N
+                            independent experiments</text>
+                    </g>
+
+                    <!-- Arrow 1 -> 2 -->
+                    <line x1="262" y1="97" x2="292" y2="97" stroke="#3b82f6" stroke-width="2.5"
+                        marker-end="url(#arr-s6-blue)" />
+
+                    <!-- ========================================== -->
+                    <!-- STEP 2: Chernoff Tail Concentration        -->
+                    <!-- ========================================== -->
+                    <g transform="translate(300, 12)" filter="url(#card-shadow-s6)">
+                        <rect width="276" height="170" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" />
+                        <text x="138" y="26" text-anchor="middle" font-size="13.5" font-weight="800" fill="#92400e">2.
+                            Chernoff Tail Bound</text>
+                        <text x="138" y="43" text-anchor="middle" font-size="11.5" fill="#b45309">Exponential decay per
+                            rule</text>
+
+                        <!-- Sub-Gaussian Concentration Graph -->
+                        <rect x="20" y="54" width="236" height="82" rx="8" fill="#ffffff" stroke="#fde68a"
+                            stroke-width="1.5" />
+                        <!-- Shaded Left & Right Tails -->
+                        <path d="M 38 120 Q 74 120 92 104 L 92 120 Z" fill="#ef4444" fill-opacity="0.45" />
+                        <path d="M 238 120 Q 202 120 184 104 L 184 120 Z" fill="#ef4444" fill-opacity="0.45" />
+
+                        <!-- Bell Curve -->
+                        <path d="M 38 120 Q 82 120 108 86 T 138 64 T 168 86 Q 194 120 238 120" fill="none"
+                            stroke="#d97706" stroke-width="2.2" />
+                        <!-- Center True R(D) -->
+                        <line x1="138" y1="60" x2="138" y2="122" stroke="#16a34a" stroke-width="1.8"
+                            stroke-dasharray="3,2" />
+                        <text x="138" y="132" text-anchor="middle" font-size="9.5" font-weight="800"
+                            fill="#15803d">R(D)</text>
+                        <text x="66" y="114" text-anchor="middle" font-size="8.5" font-weight="700"
+                            fill="#dc2626">&minus;&epsilon;</text>
+                        <text x="210" y="114" text-anchor="middle" font-size="8.5" font-weight="700"
+                            fill="#dc2626">+&epsilon;</text>
+
+                        <text x="138" y="156" text-anchor="middle" font-size="11.5" font-weight="800"
+                            fill="#92400e">Tail &le; 2 exp(&minus;N&middot;M<tspan dy="2" font-size="8.5">0</tspan>
+                            <tspan dy="-2">&middot;&epsilon;&sup2; / 4C&sup2;)</tspan>
+                        </text>
+                    </g>
+
+                    <!-- Arrow 2 -> 3 -->
+                    <line x1="576" y1="97" x2="606" y2="97" stroke="#16a34a" stroke-width="2.5"
+                        marker-end="url(#arr-s6-green)" />
+
+                    <!-- ========================================== -->
+                    <!-- STEP 3: Uniform Regret Guarantee           -->
+                    <!-- ========================================== -->
+                    <g transform="translate(614, 12)" filter="url(#card-shadow-s6)">
+                        <rect width="254" height="170" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2" />
+
+                        <!-- Custom Vector Icon: Shield + Decay Curve -->
+                        <g transform="translate(105, 10)">
+                            <circle cx="22" cy="20" r="18" fill="#dcfce7" />
+                            <path d="M 22 8 L 32 12 V 20 C 32 26.5 27.5 31 22 33 C 16.5 31 12 26.5 12 20 V 12 Z"
+                                fill="#16a34a" />
+                            <polyline points="17.5,20.5 20.5,23.5 26.5,17.5" fill="none" stroke="#ffffff"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                        </g>
+
+                        <text x="127" y="62" text-anchor="middle" font-size="13.5" font-weight="800" fill="#15803d">3.
+                            Union Bound over &#x1D49F;</text>
+                        <text x="127" y="79" text-anchor="middle" font-size="11" fill="#166534">Multiply tail prob by
+                            |&#x1D49F;| rules:</text>
+
+                        <rect x="18" y="88" width="218" height="32" rx="6" fill="#ffffff" stroke="#86efac"
+                            stroke-width="1.5" />
+                        <text x="127" y="109" text-anchor="middle" font-size="12.5" font-weight="800"
+                            fill="#15803d">Regret = O(&radic;(log|&#x1D49F;| / NM<tspan dy="2" font-size="9">0</tspan>
+                            <tspan dy="-2">))</tspan>
+                        </text>
+
+                        <text x="127" y="142" text-anchor="middle" font-size="11.5" font-weight="800"
+                            fill="#16a34a">&#10003; Vanishes as N &rarr; &infin;</text>
+                        <text x="127" y="158" text-anchor="middle" font-size="10.5" fill="#166534">(Even when
+                            M<tspan dy="2" font-size="8">0</tspan>
+                            <tspan dy="-2"> stays small!)</tspan>
+                        </text>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="eq"
+                style="background:#f0fdf4; border-left:4px solid #16a34a; padding:10px 14px; font-size:1.02rem;">
+                <b>Theorem 3.2 (Uniform Regret):</b> &nbsp; E[ R(D*) &minus; R(D&#770;<sup>CV</sup>) ] &le; C &middot;
+                &radic;( 8 log(2|&#x1D49F;|) / (N M<sub>0</sub>) )
+            </div>
+
+            <div class="box" style="margin-top:10px; border-top:3px solid #f59e0b;">
+                <h3 style="color:#92400e; margin-bottom:6px;">Proof Sketch</h3>
+                <ul style="line-height:1.45; margin:0;">
+                    <li><b>Unbiasedness (Theorem 3.1):</b> Each rule's CV score has expectation equal to its true
+                        reward R(D) under M<sub>i</sub> ~ Poisson(M<sub>0</sub>).</li>
+                    <li><b>Single-rule concentration:</b> Because outcomes are bounded by C and experiments are
+                        independent, sub-Gaussian / Chernoff bounds ensure the empirical average concentrates
+                        exponentially fast around R(D) at rate exp(&minus;NM<sub>0</sub>&epsilon;&sup2;/4C&sup2;).</li>
+                    <li><b>Union bound over &#x1D49F;:</b> Taking a union bound over all |&#x1D49F;| candidate rules
+                        introduces only a <b>&radic;log|&#x1D49F;|</b> factor, guaranteeing that selecting
+                        D&#770;<sup>CV</sup> = argmax<sub>D&isin;&#x1D49F;</sub> &Gamma;&#770;<sup>CV</sup>(D) achieves
+                        vanishing regret as N grows.</li>
+                </ul>
+            </div>
         </section>
 
 
